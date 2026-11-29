@@ -1,0 +1,3349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>英検2級 8BIT 英単語タイピング道場</title>
+  <!-- 8bitピクセルフォント（日本語ドット＋英数字ドット） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       8BIT テーマカラー定義（コインで解放して切替可能）
+    ========================================================= */
+    :root, [data-theme="fc"] {
+      --bg-page: #07090f;
+      --bg-window: #0f162b;
+      --bg-panel: #162040;
+      --bg-inset: #090e1c;
+      --border-main: #e6eefc;
+      --border-sub: #3d5285;
+      --text-main: #f8fbff;
+      --text-muted: #8ea4d2;
+      --accent-primary: #38e8ff;
+      --accent-gold: #ffd84d;
+      --accent-green: #44e868;
+      --accent-red: #ff4d5a;
+      --accent-pink: #ff66c4;
+      --scanline-alpha: 0.08;
+    }
+
+    [data-theme="gb"] {
+      --bg-page: #0f380f;
+      --bg-window: #1b4d1b;
+      --bg-panel: #286228;
+      --bg-inset: #0a290a;
+      --border-main: #9bbc0f;
+      --border-sub: #4c7c32;
+      --text-main: #e0f8d0;
+      --text-muted: #8bac0f;
+      --accent-primary: #c4f060;
+      --accent-gold: #e0f8d0;
+      --accent-green: #9bbc0f;
+      --accent-red: #f0d060;
+      --accent-pink: #c4f060;
+      --scanline-alpha: 0.1;
+    }
+
+    [data-theme="arcade"] {
+      --bg-page: #0c0416;
+      --bg-window: #19092d;
+      --bg-panel: #260f42;
+      --bg-inset: #0e041a;
+      --border-main: #ff4fd8;
+      --border-sub: #5c2894;
+      --text-main: #fff5ff;
+      --text-muted: #c299eb;
+      --accent-primary: #00f5ff;
+      --accent-gold: #ffe600;
+      --accent-green: #39ff14;
+      --accent-red: #ff2a55;
+      --accent-pink: #ff4fd8;
+      --scanline-alpha: 0.09;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      image-rendering: pixelated;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, var(--scanline-alpha)) 0px,
+          rgba(0, 0, 0, var(--scanline-alpha)) 2px,
+          transparent 2px,
+          transparent 4px
+        );
+      color: var(--text-main);
+      font-family: 'DotGothic16', 'Hiragino Kaku Gothic ProN', monospace;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    .px-font {
+      font-family: 'Press Start 2P', 'DotGothic16', monospace;
+    }
+
+    /* 8bit ピクセルウィンドウ共通スタイル */
+    .app-shell {
+      width: 100%;
+      max-width: 740px;
+      background: var(--bg-window);
+      border: 4px solid var(--border-main);
+      box-shadow: 0 0 0 4px var(--bg-page), 6px 6px 0 0 rgba(0, 0, 0, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .px-box {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-sub);
+      box-shadow: inset 0 0 0 2px var(--bg-inset);
+    }
+
+    .px-btn {
+      font-family: 'DotGothic16', monospace;
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 2px solid var(--border-main);
+      box-shadow: 3px 3px 0 0 #000000;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.06s;
+      user-select: none;
+    }
+
+    .px-btn:hover:not(:disabled) {
+      filter: brightness(1.15);
+    }
+
+    .px-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 0 #000000;
+    }
+
+    .px-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .px-btn.is-on {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .px-btn.is-gold {
+      background: var(--accent-gold);
+      color: #090d16;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+
+    .px-btn.is-green {
+      background: var(--accent-green);
+      color: #061409;
+      border-color: #ffffff;
+    }
+
+    .px-btn.is-red {
+      background: var(--accent-red);
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .px-svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       ヘッダー（超コンパクト）
+    ========================================================= */
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg-inset);
+      border-bottom: 3px solid var(--border-main);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      background: var(--accent-primary);
+      color: #07090f;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 2px solid #ffffff;
+    }
+
+    .brand-name {
+      font-size: 0.92rem;
+      color: var(--accent-gold);
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .header-btns .px-btn {
+      padding: 4px 7px;
+      font-size: 0.74rem;
+      box-shadow: 2px 2px 0 0 #000;
+    }
+
+    /* トースト通知（ミッション達成・レベルアップ演出） */
+    .toast-banner {
+      display: none;
+      position: absolute;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: var(--accent-gold);
+      color: #07090f;
+      border: 3px solid #ffffff;
+      box-shadow: 4px 4px 0 0 #000;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      animation: toastPop 0.25s steps(3);
+    }
+
+    .toast-banner.show {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @keyframes toastPop {
+      0% { transform: translate(-50%, -12px); opacity: 0; }
+      100% { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    /* 画面切り替え */
+    .screen {
+      display: none;
+      padding: 10px 12px 12px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* =========================================================
+       1. ホーム画面（中毒性ギミック＋即スタート）
+    ========================================================= */
+    .player-hud {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .hud-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lv-tag {
+      background: var(--accent-gold);
+      color: #07090f;
+      padding: 1px 6px;
+      font-size: 0.72rem;
+    }
+
+    .rank-title {
+      font-size: 0.86rem;
+      color: var(--accent-primary);
+    }
+
+    .exp-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .pixel-bar {
+      flex: 1;
+      height: 10px;
+      background: var(--bg-inset);
+      border: 2px solid var(--border-sub);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pixel-bar-fill {
+      height: 100%;
+      background: var(--accent-green);
+      transition: width 0.25s steps(8);
+    }
+
+    .hud-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-size: 0.78rem;
+    }
+
+    .coin-display {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--accent-gold);
+    }
+
+    .streak-display {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent-pink);
+      font-size: 0.72rem;
+    }
+
+    /* クイックスタート＆苦手特訓 */
+    .primary-actions {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .primary-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cta-big {
+      padding: 10px 12px;
+      text-align: left;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .cta-sub {
+      display: block;
+      font-size: 0.7rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* デイリーミッション（3つ） */
+    .mission-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .mission-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mission-card {
+      background: var(--bg-inset);
+      border: 2px solid var(--border-sub);
+      padding: 6px 8px;
+      font-size: 0.73rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mission-card.done {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .mission-reward {
+      font-size: 0.68rem;
+      color: var(--accent-gold);
+      white-space: nowrap;
+    }
+
+    /* 習得メーター（全300語） */
+    .mastery-row {
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mastery-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .m-counts {
+      display: flex;
+      gap: 10px;
+    }
+
+    .c-ok { color: var(--accent-green); }
+    .c-mid { color: var(--accent-gold); }
+    .c-weak { color: var(--accent-red); }
+
+    .mastery-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-inset);
+      border: 2px solid var(--border-sub);
+      display: flex;
+    }
+
+    .seg-ok { background: var(--accent-green); height: 100%; }
+    .seg-mid { background: var(--accent-gold); height: 100%; }
+    .seg-weak { background: var(--accent-red); height: 100%; }
+
+    /* モード＆語数セレクタ */
+    .selector-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      font-family: 'DotGothic16', monospace;
+      background: var(--bg-inset);
+      color: var(--text-muted);
+      border: 2px solid var(--border-sub);
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-primary);
+      color: #07090f;
+      border-color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* カテゴリタブ（300語を4分類） */
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 500px) {
+      .cat-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* ユニット一覧（スクロール領域付きでコンパクト） */
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .unit-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .unit-card {
+      font-family: 'DotGothic16', monospace;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-sub);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--text-main);
+    }
+
+    .unit-card:hover {
+      border-color: var(--accent-primary);
+      background: var(--bg-inset);
+    }
+
+    .unit-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+    }
+
+    .unit-code {
+      color: var(--accent-primary);
+    }
+
+    .unit-name {
+      font-size: 0.84rem;
+    }
+
+    .unit-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .home-bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 2px dashed var(--border-sub);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       2. プレイ画面（上部集約・仮想キーボード対策）
+    ========================================================= */
+    #screenPlay {
+      padding: 8px 10px 10px;
+    }
+
+    .play-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .play-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+    }
+
+    .tag-chip {
+      padding: 2px 6px;
+      border: 2px solid var(--border-sub);
+      background: var(--bg-inset);
+    }
+
+    .tag-combo {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .tag-fever {
+      background: var(--accent-pink);
+      color: #07090f;
+      border-color: #ffffff;
+      animation: feverBlink 0.35s steps(2) infinite;
+    }
+
+    @keyframes feverBlink {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.3); }
+    }
+
+    /* 8bit タイムゲージ */
+    .timer-block {
+      margin-bottom: 8px;
+    }
+
+    .timer-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      margin-bottom: 3px;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 14px;
+      background: var(--bg-inset);
+      border: 2px solid var(--border-main);
+      padding: 2px;
+      position: relative;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--accent-green) 0px,
+        var(--accent-green) 8px,
+        rgba(0, 0, 0, 0.25) 8px,
+        rgba(0, 0, 0, 0.25) 10px
+      );
+    }
+
+    .timer-track.warn .timer-fill {
+      background: repeating-linear-gradient(
+        90deg,
+        var(--accent-gold) 0px,
+        var(--accent-gold) 8px,
+        rgba(0, 0, 0, 0.25) 8px,
+        rgba(0, 0, 0, 0.25) 10px
+      );
+    }
+
+    .timer-track.danger {
+      border-color: var(--accent-red);
+      animation: dangerBorder 0.35s steps(2) infinite;
+    }
+
+    .timer-track.danger .timer-fill {
+      background: repeating-linear-gradient(
+        90deg,
+        var(--accent-red) 0px,
+        var(--accent-red) 8px,
+        rgba(0, 0, 0, 0.25) 8px,
+        rgba(0, 0, 0, 0.25) 10px
+      );
+    }
+
+    @keyframes dangerBorder {
+      0% { box-shadow: 0 0 0 0 rgba(255, 77, 90, 0); }
+      100% { box-shadow: 0 0 0 2px var(--accent-red); }
+    }
+
+    /* メイン出題ボックス */
+    .q-board {
+      background: var(--bg-inset);
+      border: 3px solid var(--border-main);
+      padding: 10px 10px 8px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .q-board.hit-border {
+      border-color: var(--accent-green);
+    }
+
+    .q-board.miss-shake {
+      border-color: var(--accent-red);
+      animation: pxShake 0.2s steps(3);
+    }
+
+    @keyframes pxShake {
+      0% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      100% { transform: translateX(0); }
+    }
+
+    .q-meaning-line {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+
+    .pos-tag {
+      background: var(--bg-panel);
+      border: 2px solid var(--accent-primary);
+      color: var(--accent-primary);
+      font-size: 0.68rem;
+      padding: 0 5px;
+    }
+
+    .lv-pill {
+      font-size: 0.66rem;
+      padding: 0 5px;
+      border: 2px solid currentColor;
+    }
+
+    .q-meaning-txt {
+      font-size: 1.2rem;
+      color: #ffffff;
+    }
+
+    .q-context-txt {
+      font-size: 0.82rem;
+      color: var(--accent-gold);
+      min-height: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .spell-box {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(1.1rem, 4.4vw, 1.65rem);
+      letter-spacing: 0.08em;
+      min-height: 2.3rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      user-select: none;
+    }
+
+    .ch-ok {
+      color: var(--accent-green);
+      display: inline-block;
+      animation: chBounce 0.12s steps(2);
+    }
+
+    @keyframes chBounce {
+      0% { transform: translateY(-4px); color: #ffffff; }
+      100% { transform: translateY(0); }
+    }
+
+    .ch-now {
+      color: var(--accent-gold);
+      border-bottom: 3px solid var(--accent-gold);
+    }
+
+    .ch-todo {
+      color: rgba(248, 251, 255, 0.35);
+    }
+
+    .ch-hide {
+      color: rgba(248, 251, 255, 0.55);
+      margin: 0 2px;
+    }
+
+    /* 入力ボックス行 */
+    .input-wrap {
+      display: flex;
+      gap: 6px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .px-input {
+      flex: 1;
+      min-width: 0;
+      font-family: 'Press Start 2P', 'DotGothic16', monospace;
+      font-size: 0.92rem;
+      background: #000000;
+      color: var(--accent-primary);
+      border: 2px solid var(--accent-primary);
+      padding: 8px 10px;
+      outline: none;
+      ime-mode: disabled;
+    }
+
+    .px-input::placeholder {
+      font-family: 'DotGothic16', monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .kana-warn {
+      margin-top: 5px;
+      font-size: 0.72rem;
+      color: var(--accent-red);
+      min-height: 1rem;
+      opacity: 0;
+    }
+
+    .kana-warn.show {
+      opacity: 1;
+    }
+
+    /* ドットパーティクル */
+    .px-particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      pointer-events: none;
+      z-index: 20;
+      animation: pFly 0.4s steps(5) forwards;
+    }
+
+    @keyframes pFly {
+      0% { opacity: 1; transform: translate(0, 0); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+    }
+
+    /* 解答後フィードバックパネル（語源パーツは有るもののみ表示） */
+    .fb-box {
+      display: none;
+      margin-top: 8px;
+      background: var(--bg-panel);
+      border: 2px solid var(--accent-green);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .fb-box.visible {
+      display: block;
+    }
+
+    .fb-box.is-timeout {
+      border-color: var(--accent-red);
+    }
+
+    .fb-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .fb-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.78rem;
+      color: var(--accent-green);
+    }
+
+    .fb-box.is-timeout .fb-title {
+      color: var(--accent-red);
+    }
+
+    .fb-reward {
+      font-size: 0.74rem;
+      color: var(--accent-gold);
+    }
+
+    /* 語源パーツ分解チップ */
+    .etym-section {
+      margin-bottom: 6px;
+      padding: 5px 7px;
+      background: var(--bg-inset);
+      border: 2px solid var(--border-sub);
+    }
+
+    .etym-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 3px;
+    }
+
+    .etym-chip {
+      background: var(--bg-panel);
+      border: 2px solid var(--accent-primary);
+      color: var(--accent-primary);
+      padding: 1px 6px;
+      font-size: 0.74rem;
+    }
+
+    .etym-plus {
+      color: var(--accent-gold);
+      font-size: 0.76rem;
+    }
+
+    .etym-note {
+      font-size: 0.78rem;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .fb-colloc {
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      margin-bottom: 7px;
+    }
+
+    .auto-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .auto-track {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-inset);
+      border: 2px solid var(--border-sub);
+    }
+
+    .auto-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-primary);
+    }
+
+    /* =========================================================
+       3. リザルト画面
+    ========================================================= */
+    .result-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .result-rank {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.1rem;
+      color: var(--accent-gold);
+    }
+
+    .result-gains {
+      font-size: 0.8rem;
+      color: var(--accent-green);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .result-table-wrap {
+      max-height: 270px;
+      overflow-y: auto;
+      border: 2px solid var(--border-sub);
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    th, td {
+      padding: 7px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-sub);
+    }
+
+    th {
+      background: var(--bg-inset);
+      color: var(--accent-primary);
+      position: sticky;
+      top: 0;
+    }
+
+    .result-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .result-btns .px-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px;
+    }
+
+    /* =========================================================
+       4. 単語帳・バッジ・テーマショップ画面
+    ========================================================= */
+    .sub-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .vocab-search {
+      width: 100%;
+      margin-bottom: 8px;
+      font-family: 'DotGothic16', monospace;
+      background: var(--bg-inset);
+      color: var(--text-main);
+      border: 2px solid var(--border-sub);
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .vocab-list {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 2px solid var(--border-sub);
+    }
+
+    .vocab-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border-sub);
+      gap: 8px;
+    }
+
+    .vocab-item:last-child {
+      border-bottom: none;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .shop-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .shop-card {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      justify-content: space-between;
+    }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 500px) {
+      .badge-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .badge-card {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.45;
+    }
+
+    .badge-card.unlocked {
+      opacity: 1;
+      border-color: var(--accent-gold);
+    }
+  </style>
+</head>
+<body data-theme="fc">
+
+<div class="app-shell">
+  <!-- 8bit 通知バナー -->
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <!-- コンパクトヘッダー（絵文字ゼロ・ドットSVGアイコン） -->
+  <header class="top-header">
+    <div class="brand-block">
+      <span class="brand-badge px-font">EIKEN 2</span>
+      <span class="brand-name">8BIT 英単語道場 (300語)</span>
+    </div>
+    <div class="header-btns">
+      <button id="btnToggleVoice" class="px-btn is-on" type="button"></button>
+      <button id="btnToggleBgm" class="px-btn is-on" type="button"></button>
+      <button id="btnOpenRewards" class="px-btn" type="button"></button>
+      <button id="btnOpenVocab" class="px-btn" type="button"></button>
+    </div>
+  </header>
+
+  <!-- ================= 1. ホーム画面 ================= -->
+  <section id="screenHome" class="screen active">
+    <!-- プレイヤーレベル・EXP・コインHUD -->
+    <div class="px-box player-hud">
+      <div class="hud-left">
+        <div class="hud-title-row">
+          <span id="hudLevel" class="lv-tag px-font">LV.1</span>
+          <span id="hudRankTitle" class="rank-title">見習いタイパー</span>
+        </div>
+        <div class="exp-bar-wrap">
+          <span class="px-font" style="font-size:0.62rem;">EXP</span>
+          <div class="pixel-bar">
+            <div id="hudExpFill" class="pixel-bar-fill" style="width:0%"></div>
+          </div>
+          <span id="hudExpText">0/100</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="coin-display">
+          <span id="iconCoinHud"></span>
+          <span id="hudCoins" class="px-font" style="font-size:0.78rem;">0</span>
+        </div>
+        <div class="streak-display">
+          <span id="iconBoltHud"></span>
+          <span>本日 <strong id="hudTodayWords">0</strong>語</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 起動即1タップのメイン導線 -->
+    <div class="primary-actions">
+      <button id="btnQuickQuest" class="px-btn is-gold cta-big" type="button">
+        <div>
+          <span style="font-size:0.95rem;">TODAY'S QUEST (即5語)</span>
+          <span class="cta-sub">未習得・苦手から1分で出題</span>
+        </div>
+        <span id="iconPlayQuest"></span>
+      </button>
+      <button id="btnWeakDrill" class="px-btn is-red cta-big" type="button" disabled>
+        <div>
+          <span style="font-size:0.9rem;">苦手・あやふや特訓</span>
+          <span id="weakSubText" class="cta-sub">対象 0語</span>
+        </div>
+        <span id="iconFlameWeak"></span>
+      </button>
+    </div>
+
+    <!-- デイリーミッション（習慣化ギミック） -->
+    <div class="mission-strip" id="missionStrip"></div>
+
+    <!-- 全300語の習得バー -->
+    <div class="px-box mastery-row">
+      <div class="mastery-head">
+        <span>合格コア300語 進捗</span>
+        <div class="m-counts">
+          <span class="c-ok">習得 <strong id="cntOk">0</strong></span>
+          <span class="c-mid">あやふや <strong id="cntMid">0</strong></span>
+          <span class="c-weak">苦手 <strong id="cntWeak">0</strong></span>
+        </div>
+      </div>
+      <div class="mastery-track">
+        <div id="barOk" class="seg-ok" style="width:0%"></div>
+        <div id="barMid" class="seg-mid" style="width:0%"></div>
+        <div id="barWeak" class="seg-weak" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- 学習モード & 1回語数 -->
+    <div class="selector-bar">
+      <div class="tab-group" id="modeTabs">
+        <button class="tab-btn active" data-mode="show" type="button">1.スペル表示</button>
+        <button class="tab-btn" data-mode="mask" type="button">2.虫食い</button>
+        <button class="tab-btn" data-mode="blank" type="button">3.例文穴埋め</button>
+      </div>
+      <div class="tab-group" id="sizeTabs">
+        <button class="tab-btn active" data-size="5" type="button">5語(1分)</button>
+        <button class="tab-btn" data-size="10" type="button">10語(全問)</button>
+      </div>
+    </div>
+
+    <!-- 4カテゴリタブ（全30ユニット＝300語） -->
+    <div class="cat-tabs" id="catTabs">
+      <button class="tab-btn active" data-cat="verb" type="button">動詞(110)</button>
+      <button class="tab-btn" data-cat="noun" type="button">名詞(90)</button>
+      <button class="tab-btn" data-cat="adj" type="button">形容詞・副詞(80)</button>
+      <button class="tab-btn" data-cat="mix" type="button">紛らわしい語(20)</button>
+    </div>
+
+    <!-- ユニットカード一覧 -->
+    <div id="unitGrid" class="unit-grid"></div>
+
+    <div class="home-bottom-bar">
+      <span>PCはかな入力のままでも英字打鍵OK</span>
+      <div style="display:flex; gap:6px;">
+        <button id="btnSoundTest" class="px-btn" type="button" style="padding:3px 7px; font-size:0.7rem;">音テスト</button>
+        <button id="btnResetSession" class="px-btn" type="button" style="padding:3px 7px; font-size:0.7rem;">記録リセット</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. プレイ画面（上部集約） ================= -->
+  <section id="screenPlay" class="screen">
+    <div class="play-top">
+      <div class="play-tags">
+        <span id="playUnitTag" class="tag-chip" style="border-color:var(--accent-primary); color:var(--accent-primary);">UNIT 1</span>
+        <span id="playModeTag" class="tag-chip">スペル表示</span>
+        <span id="playProgTag" class="px-font" style="font-size:0.72rem;">1/5</span>
+        <span id="playComboTag" class="tag-chip tag-combo" style="display:none;">0 COMBO</span>
+      </div>
+      <button id="btnQuitPlay" class="px-btn" type="button" style="padding:3px 8px; font-size:0.72rem;">EXIT</button>
+    </div>
+
+    <!-- 8bit タイムゲージ -->
+    <div class="timer-block">
+      <div class="timer-labels">
+        <span id="timerLabelText" class="px-font" style="font-size:0.62rem; color:var(--text-muted);">TIME GAUGE</span>
+        <span id="timerSecText" class="px-font" style="font-size:0.72rem; color:var(--accent-green);">10.0s</span>
+      </div>
+      <div id="timerTrack" class="timer-track">
+        <div id="timerFill" class="timer-fill"></div>
+      </div>
+    </div>
+
+    <!-- 出題＆入力メインボード -->
+    <div id="qBoard" class="q-board">
+      <div class="q-meaning-line">
+        <span id="qPos" class="pos-tag">動詞</span>
+        <span id="qStatusPill" class="lv-pill" style="display:none;"></span>
+        <span id="qMeaning" class="q-meaning-txt">〜を達成する</span>
+      </div>
+      <div id="qContext" class="q-context-txt"></div>
+
+      <div id="spellBox" class="spell-box"></div>
+
+      <div class="input-wrap">
+        <input
+          type="email"
+          id="typingInput"
+          class="px-input"
+          inputmode="email"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="英字で入力..."
+        >
+        <button id="btnHint" class="px-btn" type="button" title="1文字ヒント [Tab]"></button>
+        <button id="btnReplay" class="px-btn" type="button" title="発音再生 [Ctrl]"></button>
+      </div>
+
+      <div id="kanaWarn" class="kana-warn">かな入力ブロック中（半角英字キーで打てます）</div>
+
+      <!-- 打ち終わり後の解説パネル（語源パーツはデータがある単語のみ表示） -->
+      <div id="fbBox" class="fb-box">
+        <div class="fb-head">
+          <span id="fbTitle" class="fb-title">CLEAR!</span>
+          <span id="fbReward" class="fb-reward">+20 EXP / +5 COIN</span>
+        </div>
+        <!-- 語源が無い単語ではこのブロックごと非表示 -->
+        <div id="etymSection" class="etym-section" style="display:none;">
+          <div id="etymChips" class="etym-chips"></div>
+          <div id="etymNote" class="etym-note"></div>
+        </div>
+        <div id="fbColloc" class="fb-colloc"></div>
+        <div class="auto-row">
+          <div class="auto-track">
+            <div id="autoFill" class="auto-fill"></div>
+          </div>
+          <button id="btnPauseAuto" class="px-btn" type="button" style="padding:3px 7px; font-size:0.72rem;">STOP</button>
+          <button id="btnNextNow" class="px-btn is-gold" type="button" style="padding:3px 8px; font-size:0.72rem;">NEXT</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. リザルト画面 ================= -->
+  <section id="screenResult" class="screen">
+    <div class="px-box result-banner">
+      <div>
+        <div style="font-size:0.72rem; color:var(--text-muted);">STAGE CLEAR REPORT</div>
+        <div id="resRank" class="result-rank">RANK S</div>
+      </div>
+      <div id="resGains" class="result-gains"></div>
+    </div>
+
+    <div class="result-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>単語 / 意味</th>
+            <th>反応</th>
+            <th>ミス</th>
+            <th>判定</th>
+          </tr>
+        </thead>
+        <tbody id="resTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="result-btns">
+      <button id="btnRetryMissed" class="px-btn is-red" type="button" style="display:none;">苦手だけ再挑戦</button>
+      <button id="btnRetrySame" class="px-btn is-gold" type="button">もう1回プレイ</button>
+      <button id="btnResultHome" class="px-btn" type="button">ホームへ戻る</button>
+    </div>
+  </section>
+
+  <!-- ================= 4. 8BIT 実績＆テーマ解放画面 ================= -->
+  <section id="screenRewards" class="screen">
+    <div class="sub-topbar">
+      <span style="color:var(--accent-gold); font-size:0.95rem;">8BIT テーマ解放 &amp; 実績メダル</span>
+      <button id="btnCloseRewards" class="px-btn" type="button">戻る</button>
+    </div>
+
+    <div style="font-size:0.78rem; color:var(--accent-primary); margin-bottom:6px;">
+      カラーテーマ（所持コイン: <strong id="shopCoins">0</strong>）
+    </div>
+    <div id="shopGrid" class="shop-grid"></div>
+
+    <div style="font-size:0.78rem; color:var(--accent-primary); margin-bottom:6px;">
+      獲得メダルコレクション
+    </div>
+    <div id="badgeGrid" class="badge-grid"></div>
+  </section>
+
+  <!-- ================= 5. 300語 単語帳画面 ================= -->
+  <section id="screenVocab" class="screen">
+    <div class="sub-topbar">
+      <div class="tab-group" id="vocabFilterTabs">
+        <button class="tab-btn active" data-filter="all" type="button">全300語</button>
+        <button class="tab-btn" data-filter="weak" type="button">苦手</button>
+        <button class="tab-btn" data-filter="mid" type="button">あやふや</button>
+        <button class="tab-btn" data-filter="ok" type="button">習得済</button>
+      </div>
+      <button id="btnCloseVocab" class="px-btn" type="button">戻る</button>
+    </div>
+    <input id="vocabSearch" class="vocab-search" type="text" placeholder="単語や意味で絞り込み検索...">
+    <div id="vocabList" class="vocab-list"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+   * 1. ドット絵風インラインSVGアイコン（絵文字を一切使わない設計）
+   * ========================================================= */
+  const PX_ICON = {
+    speakerOn: `<svg class="px-svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 6h3l4-3v10L5 10H2V6zm9-1h2v6h-2V5zm3-2h2v10h-2V3z"/></svg>`,
+    speakerOff: `<svg class="px-svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 6h3l4-3v10L5 10H2V6zm9 0h2v2h2v2h-2v2h-2v-2h-1V8h1V6z"/></svg>`,
+    music: `<svg class="px-svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M6 2h8v8h-2V5H8v7H4V9h2V2zm4 8h4v4h-4v-4z"/></svg>`,
+    book: `<svg class="px-svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v12H2V2zm2 2v8h3V4H4zm5 0v8h3V4H9z"/></svg>`,
+    trophy: `<svg class="px-svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8v2h2v3h-2v2H9v3h3v2H4v-2h3V9H4V7H2V4h2V2zm0 4v1h1V4H4v2zm7 0h1V4h-1v2z"/></svg>`,
+    coin: `<svg class="px-svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5 2h6v2h2v8h-2v2H5v-2H3V4h2V2zm2 3v6h2V5H7z"/></svg>`,
+    bolt: `<svg class="px-svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1h4L9 7h4l-7 8 2-6H4L8 1z"/></svg>`,
+    play: `<svg class="px-svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg>`,
+    flame: `<svg class="px-svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M7 1h2v3h2v2h2v5h-2v3H5v-3H3V7h2V5h2V1zm0 7v4h2V8H7z"/></svg>`,
+    hint: `<svg class="px-svg" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5 2h6v2h2v4h-2v2H5V8H3V4h2V2zm1 9h4v2H6v-2zm1 3h2v1H7v-1z"/></svg>`,
+    star: `<svg class="px-svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M7 1h2v4h4v2h-3v2h1v4H9v-2H7v2H5V9h1V7H3V5h4V1z"/></svg>`,
+    check: `<svg class="px-svg" width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M2 8h2v2h2v2h2V9h2V6h2V3h2v4h-2v3h-2v3H6v-2H4V9H2V8z"/></svg>`
+  };
+
+  /* =========================================================
+   * 2. 英検2級 合格ライン最頻出 300語データベース（30ユニット × 10語）
+   *    タプル形式: [word, pos, meaning, colloc, collocJa, etymParts?, etymNote?]
+   *    ※ 語源が無理のない重要語にはパーツ＋解説を収録。無いものは空にして表示無し。
+   * ========================================================= */
+  const UNIT_DEFS = [
+    // 動詞 110語 (UNIT 1-11)
+    { id: 1, cat: 'verb', title: '必須動詞1: 達成・適応・影響' },
+    { id: 2, cat: 'verb', title: '必須動詞2: 思考・主張・確認' },
+    { id: 3, cat: 'verb', title: '必須動詞3: 増減・供給・防止' },
+    { id: 4, cat: 'verb', title: '必須動詞4: 解決・比較・説明' },
+    { id: 5, cat: 'verb', title: '必須動詞5: 維持・保護・改善' },
+    { id: 6, cat: 'verb', title: '必須動詞6: 消費・交換・生産' },
+    { id: 7, cat: 'verb', title: '必須動詞7: 発見・研究・分析' },
+    { id: 8, cat: 'verb', title: '必須動詞8: 伝達・反応・表現' },
+    { id: 9, cat: 'verb', title: '必須動詞9: 組織・参加・管理' },
+    { id: 10, cat: 'verb', title: '必須動詞10: 制限・禁止・克服' },
+    { id: 11, cat: 'verb', title: '必須動詞11: 変化・発生・継続' },
+    // 名詞 90語 (UNIT 12-20)
+    { id: 12, cat: 'noun', title: '必須名詞1: 環境・自然・資源' },
+    { id: 13, cat: 'noun', title: '必須名詞2: 社会・文化・制度' },
+    { id: 14, cat: 'noun', title: '必須名詞3: 経済・仕事・産業' },
+    { id: 15, cat: 'noun', title: '必須名詞4: 科学・技術・医療' },
+    { id: 16, cat: 'noun', title: '必須名詞5: 論理・証拠・結果' },
+    { id: 17, cat: 'noun', title: '必須名詞6: 心理・態度・人間関係' },
+    { id: 18, cat: 'noun', title: '必須名詞7: 教育・知識・能力' },
+    { id: 19, cat: 'noun', title: '必須名詞8: 交通・都市・生活' },
+    { id: 20, cat: 'noun', title: '必須名詞9: 課題・危機・解決策' },
+    // 形容詞・副詞 80語 (UNIT 21-28)
+    { id: 21, cat: 'adj', title: '形容詞1: 重要・適切・十分' },
+    { id: 22, cat: 'adj', title: '形容詞2: 効率・実用・便利' },
+    { id: 23, cat: 'adj', title: '形容詞3: 明確・曖昧・必然' },
+    { id: 24, cat: 'adj', title: '形容詞4: 感情・性格・態度' },
+    { id: 25, cat: 'adj', title: '形容詞5: 規模・数量・程度' },
+    { id: 26, cat: 'adj', title: '形容詞6: 時間・頻度・変化' },
+    { id: 27, cat: 'adj', title: '形容詞7: 社会・文化・性質' },
+    { id: 28, cat: 'adj', title: '頻出副詞: 論理展開のカギ' },
+    // 紛らわしい重要語 20語 (UNIT 29-30)
+    { id: 29, cat: 'mix', title: 'ひっかけ注意1: そっくりペア' },
+    { id: 30, cat: 'mix', title: 'ひっかけ注意2: 多義語・難関コア' }
+  ];
+
+  const RAW_WORDS_BY_UNIT = {
+    1: [
+      ['achieve', '動', '〜を達成する', 'achieve your goal', '目標を達成する', 'a(〜へ)|chieve(頭・ゴール)', 'ゴールに到達してやり遂げる'],
+      ['adapt', '動', '適応する', 'adapt to the climate', '気候に適応する', 'ad(〜へ)|apt(合う)', '環境にぴったり合わせる'],
+      ['adopt', '動', '〜を採用する', 'adopt a new method', '新しい方法を採用する', 'ad(〜へ)|opt(選ぶ)', '選んで取り入れる(adaptと区別)'],
+      ['affect', '動', '〜に影響を与える', 'affect our health', '健康に影響を与える', 'af(〜へ)|fect(作用する)', '働きかけて変化を起こす'],
+      ['afford', '動', '〜する余裕がある', 'cannot afford a car', '車を買う余裕がない', '', ''],
+      ['appreciate', '動', '〜に感謝する、真価を認める', 'appreciate your kindness', '親切に感謝する', 'ap(〜へ)|preci(価値)', '相手の価値を正しく認める'],
+      ['approach', '動', '〜に近づく、取り組む', 'approach the issue', 'その問題に取り組む', 'ap(〜へ)|proach(近い)', '距離や課題に近づく'],
+      ['arrange', '動', '〜を手配する、並べる', 'arrange a schedule', '予定を手配する', 'ar(〜へ)|range(列)', 'きれいに並べて整える'],
+      ['avoid', '動', '〜を避ける', 'avoid making errors', 'ミスを避ける', 'a(離れて)|void(空)', '危険から距離を空ける'],
+      ['abolish', '動', '（制度を）廃止する', 'abolish the old law', '古い法律を廃止する', 'ab(離れて)|ol(育つ)', '成長を止めて制度をなくす']
+    ],
+    2: [
+      ['advocate', '動', '〜を主張する、擁護する', 'advocate equal rights', '平等の権利を擁護する', 'ad(〜へ)|voc(声)', '味方して声を上げる'],
+      ['anticipate', '動', '〜を予期する', 'anticipate future needs', '将来の需要を予期する', 'anti(前に)|cip(取る)', '起こる前に先取りして見込む'],
+      ['assume', '動', '〜と仮定する、思い込む', 'assume it is correct', '正しいと仮定する', 'as(〜へ)|sume(取る)', '証拠なしで一旦受け取る'],
+      ['confirm', '動', '〜を確認する', 'confirm the flight', 'フライトを確認する', 'con(完全に)|firm(固い)', '事実をガッチリ固める'],
+      ['consider', '動', '〜をよく考える', 'consider the plan', 'その計画をよく考える', 'con(共に)|sider(星)', '星をじっくり観察するイメージ'],
+      ['convince', '動', '〜を納得させる', 'convince him to stay', '残るよう彼を納得させる', 'con(完全に)|vince(勝つ)', '議論で相手を納得させる'],
+      ['encourage', '動', '〜を励ます、促進する', 'encourage young artists', '若手芸術家を励ます', 'en(〜にする)|courage(勇気)', '勇気を与えて後押しする'],
+      ['maintain', '動', '〜を維持する、主張する', 'maintain high quality', '高品質を維持する', 'main(手)|tain(保つ)', '手でしっかり持ち続ける'],
+      ['persuade', '動', '〜を説得する', 'persuade her to join', '参加するよう説得する', 'per(徹底的に)|suade(勧める)', '行動するよう口説き落とす'],
+      ['recognize', '動', '〜を認識する、見分ける', 'recognize his face', '彼の顔を見分ける', 're(再び)|cogn(知る)', '記憶と照合して気づく']
+    ],
+    3: [
+      ['accumulate', '動', '〜を蓄積する', 'accumulate useful data', '有益なデータを蓄積する', 'ac(〜へ)|cumul(積む)', '山のように積み上げる'],
+      ['contribute', '動', '貢献する、一因となる', 'contribute to peace', '平和に貢献する', 'con(共に)|tribute(与える)', '力を出し合って寄与する'],
+      ['decrease', '動', '減少する、減らす', 'decrease carbon emissions', '炭素排出を減らす', 'de(下へ)|crease(増える)', '下方向へ減っていく'],
+      ['demand', '動', '〜を強く要求する', 'demand a fair price', '公正な価格を要求する', 'de(完全に)|mand(命じる)', '強い必要から求める'],
+      ['depend', '動', '〜に頼る、次第である', 'depend on the budget', '予算次第である', 'de(下に)|pend(ぶら下がる)', '相手にぶら下がって頼る'],
+      ['distribute', '動', '〜を分配する、配る', 'distribute relief goods', '救援物資を配る', 'dis(あちこち)|tribute(与える)', '広く行き渡らせる'],
+      ['expand', '動', '拡大する、広げる', 'expand the business', '事業を拡大する', 'ex(外へ)|pand(広げる)', '外側へグッと膨らませる'],
+      ['generate', '動', '〜を生み出す、発電する', 'generate solar power', '太陽光発電を行う', 'gen(生む)|erate', '電気や利益を新しく生む'],
+      ['prevent', '動', '〜を防ぐ、妨げる', 'prevent traffic accidents', '交通事故を防ぐ', 'pre(前に)|vent(来る)', '起こる前に先回りして止める'],
+      ['provide', '動', '〜を提供する', 'provide free Wi-Fi', '無料Wi-Fiを提供する', 'pro(前もって)|vide(見る)', '先を見通して用意し与える']
+    ],
+    4: [
+      ['resolve', '動', '〜を解決する、決意する', 'resolve the conflict', '対立を解決する', 're(再び)|solve(解く)', '絡まった問題をほどく'],
+      ['compare', '動', '〜を比較する', 'compare two products', '2つの製品を比較する', 'com(共に)|pare(等しい)', '並べて同じ点・違う点を見る'],
+      ['contrast', '動', '〜を対比する', 'contrast city and rural life', '都会と田舎を対比する', 'contra(逆に)|st(立つ)', '反対側に立てて違いを際立たせる'],
+      ['illustrate', '動', '〜を説明する、例示する', 'illustrate the point', '要点をわかりやすく示す', 'il(中へ)|lustr(光)', '光を当てて明るく照らし出す'],
+      ['define', '動', '〜を定義する', 'define the term clearly', '用語を明確に定義する', 'de(完全に)|fine(境界)', '境界線をはっきり引く'],
+      ['distinguish', '動', '〜を区別する', 'distinguish fact from fiction', '事実と虚構を区別する', '', ''],
+      ['evaluate', '動', '〜を評価する', 'evaluate the results', '結果を評価する', 'e(外へ)|valu(価値)', '価値を引き出して見極める'],
+      ['identify', '動', '〜を特定する、見分ける', 'identify the main cause', '主な原因を特定する', 'ident(同じ)|ify(〜化する)', '正体が一致すると特定する'],
+      ['indicate', '動', '〜を指し示す', 'indicate a clear trend', '明確な傾向を示す', 'in(〜へ)|dic(言う・指す)', 'データなどが指差し示す'],
+      ['interpret', '動', '〜を解釈する、通訳する', 'interpret the poem', 'その詩を解釈する', '', '']
+    ],
+    5: [
+      ['preserve', '動', '〜を保護する、保存する', 'preserve historic buildings', '歴史的建造物を保存する', 'pre(前もって)|serve(守る)', '劣化しないよう現状を守る'],
+      ['conserve', '動', '〜を節約する、保全する', 'conserve water and energy', '水とエネルギーを節約する', 'con(完全に)|serve(守る)', '資源を無駄にせず守り抜く'],
+      ['protect', '動', '〜を保護する', 'protect endangered species', '絶滅危惧種を守る', 'pro(前で)|tect(覆う)', '前に立って覆い守る'],
+      ['improve', '動', '〜を改善する、向上する', 'improve speaking skills', 'スピーキング力を伸ばす', '', ''],
+      ['enhance', '動', '〜を高める、強化する', 'enhance user experience', '利用体験を向上させる', '', ''],
+      ['restore', '動', '〜を回復する、修復する', 'restore the old castle', '古い城を修復する', 're(再び)|store(蓄える)', '元の良い状態へ戻す'],
+      ['recover', '動', '回復する、取り戻す', 'recover from an illness', '病気から回復する', 're(再び)|cover(覆う)', '元の健康・状態に戻る'],
+      ['sustain', '動', '〜を持続させる、支える', 'sustain economic growth', '経済成長を持続させる', 'sus(下から)|tain(保つ)', '下からずっと支え続ける'],
+      ['survive', '動', '生き残る', 'survive the harsh winter', '厳しい冬を生き延びる', 'sur(超えて)|vive(生きる)', '危機を超えて生き残る'],
+      ['relieve', '動', '〜を和らげる、軽減する', 'relieve severe pain', '激しい痛みを和らげる', 're(再び)|lieve(軽くする)', '重荷や痛みを軽くする']
+    ],
+    6: [
+      ['consume', '動', '〜を消費する', 'consume less electricity', '電力消費を抑える', 'con(完全に)|sume(取る)', 'すっかり使い切る・食べる'],
+      ['manufacture', '動', '〜を製造する', 'manufacture electric cars', '電気自動車を製造する', 'manu(手)|fact(作る)', '工場などで製品を作る'],
+      ['produce', '動', '〜を生産する、生み出す', 'produce fresh vegetables', '新鮮な野菜を生産する', 'pro(前へ)|duce(導く)', '形にして世に出す'],
+      ['purchase', '動', '〜を購入する', 'purchase tickets online', 'オンラインで切符を買う', '', ''],
+      ['exchange', '動', '〜を交換する', 'exchange opinions freely', '自由に意見を交換する', 'ex(外へ)|change(変える)', '互いにやり取りして替える'],
+      ['export', '動', '〜を輸出する', 'export agricultural goods', '農産物を輸出する', 'ex(外へ)|port(運ぶ)', '港から国外へ運び出す'],
+      ['import', '動', '〜を輸入する', 'import crude oil', '原油を輸入する', 'im(中へ)|port(運ぶ)', '港から国内へ運び込む'],
+      ['invest', '動', '投資する', 'invest in renewable energy', '再生可能エネルギーに投資する', '', ''],
+      ['afford', '動', '〜を与える、もたらす', 'afford a fine view', '素晴らしい眺めをもたらす', '', ''],
+      ['supply', '動', '〜を供給する', 'supply clean water', 'きれいな水を供給する', 'sup(下から)|ply(満たす)', '不足分を下から補い満たす']
+    ],
+    7: [
+      ['analyze', '動', '〜を分析する', 'analyze survey results', '調査結果を分析する', 'ana(バラバラに)|lyze(解く)', '細かく分解して調べる'],
+      ['investigate', '動', '〜を調査する', 'investigate the incident', '事件を調査する', 'in(中へ)|vestig(足跡)', '足跡をたどって真相を追う'],
+      ['examine', '動', '〜を調べる、診察する', 'examine the sample closely', '標本を詳しく調べる', '', ''],
+      ['observe', '動', '〜を観察する、遵守する', 'observe wild birds', '野鳥を観察する', 'ob(〜に向かって)|serve(見る)', 'じっと目を離さず見守る'],
+      ['explore', '動', '〜を探検する、探求する', 'explore outer space', '宇宙を探査する', '', ''],
+      ['discover', '動', '〜を発見する', 'discover a new planet', '新しい惑星を発見する', 'dis(外す)|cover(覆い)', '覆いを取り払って見つける'],
+      ['detect', '動', '〜を検出する、見抜く', 'detect early signs', '初期兆候を検出する', 'de(外す)|tect(覆い)', '隠れた異常を見つけ出す'],
+      ['predict', '動', '〜を予測する', 'predict weather changes', '天候の変化を予測する', 'pre(前に)|dict(言う)', '起こる前にあらかじめ言う'],
+      ['estimate', '動', '〜を見積もる、推定する', 'estimate the total cost', '総費用を見積もる', '', ''],
+      ['prove', '動', '〜を証明する', 'prove the theory right', '理論が正しいと証明する', '', '']
+    ],
+    8: [
+      ['emphasize', '動', '〜を強調する', 'emphasize the importance', '重要性を強調する', '', ''],
+      ['express', '動', '〜を表現する', 'express your feelings', '気持ちを表現する', 'ex(外へ)|press(押す)', '内側の思いを外へ押し出す'],
+      ['convey', '動', '〜を伝える、運ぶ', 'convey a clear message', '明確なメッセージを伝える', 'con(共に)|vey(道)', '道を通して思いや物を運ぶ'],
+      ['reveal', '動', '〜を明らかにする', 'reveal the hidden truth', '隠された真実を明かす', 're(反対)|veal(ベール)', 'ベールをはいで見せる'],
+      ['mention', '動', '〜に言及する', 'mention his name briefly', '彼の名前に軽く触れる', '', ''],
+      ['respond', '動', '返答する、反応する', 'respond quickly to emails', 'メールに素早く返信する', 're(返して)|spond(約束)', '呼びかけに対して返す'],
+      ['react', '動', '反応する', 'react positively to news', 'ニュースに前向きに反応する', 're(返して)|act(動く)', '刺激に対して動き返す'],
+      ['complain', '動', '不満を言う、訴える', 'complain about the noise', '騒音に苦情を言う', '', ''],
+      ['apologize', '動', '謝罪する', 'apologize for the delay', '遅れを謝罪する', '', ''],
+      ['recommend', '動', '〜を勧める', 'recommend a good book', '良い本を勧める', '', '']
+    ],
+    9: [
+      ['organize', '動', '〜を組織する、整理する', 'organize a charity event', 'チャリティを企画する', '', ''],
+      ['participate', '動', '参加する', 'participate in the contest', 'コンテストに参加する', 'part(部分)|cip(取る)', '全体の役割の一部を担う'],
+      ['cooperate', '動', '協力する', 'cooperate with local staff', '現地スタッフと協力する', 'co(共に)|operate(働く)', '一緒になって働く'],
+      ['manage', '動', '〜を管理する、どうにか〜する', 'manage time effectively', '時間をうまく管理する', 'man(手)|age', '手でうまくさばき扱う'],
+      ['operate', '動', '〜を操作する、運営する', 'operate heavy machinery', '重機を操作する', '', ''],
+      ['establish', '動', '〜を設立する、確立する', 'establish a new company', '新会社を設立する', '', ''],
+      ['launch', '動', '〜を開始する、打ち上げる', 'launch a new campaign', '新キャンペーンを始める', '', ''],
+      ['employ', '動', '〜を雇う、用いる', 'employ skilled engineers', '熟練技術者を雇う', '', ''],
+      ['assign', '動', '〜を割り当てる', 'assign tasks to members', 'メンバーに仕事を割り当てる', 'as(〜へ)|sign(印)', '印をつけて担当を決める'],
+      ['supervise', '動', '〜を監督する', 'supervise the whole project', '計画全体を監督する', 'super(上から)|vise(見る)', '上から見渡して指導する']
+    ],
+    10: [
+      ['restrict', '動', '〜を制限する', 'restrict access to data', 'データへのアクセスを制限する', 're(後ろに)|strict(縛る)', 'きつく縛って範囲を抑える'],
+      ['prohibit', '動', '〜を禁止する', 'prohibit smoking indoors', '屋内禁煙を定める', 'pro(前で)|hibit(持つ)', '前に立ちはだかって止める'],
+      ['ban', '動', '〜を法的に禁止する', 'ban single-use plastics', '使い捨てプラを禁止する', '', ''],
+      ['forbid', '動', '〜を禁じる', 'forbid entry after dark', '日没後の立ち入りを禁じる', '', ''],
+      ['overcome', '動', '〜を克服する', 'overcome many obstacles', '多くの障害を乗り越える', 'over(越えて)|come(来る)', '壁の上を乗り越えて進む'],
+      ['eliminate', '動', '〜を取り除く、排除する', 'eliminate unnecessary waste', '不要な無駄を排除する', 'e(外へ)|limin(敷居)', '敷居の外へ追い出す'],
+      ['abandon', '動', '〜を捨てる、諦める', 'abandon the old plan', '古い計画を諦める', 'a(〜へ)|bandon(支配)', '手から完全に手放す'],
+      ['reject', '動', '〜を拒絶する、却下する', 'reject the proposal', '提案を却下する', 're(後ろへ)|ject(投げる)', '突き返して受け入れない'],
+      ['refuse', '動', '〜を断る', 'refuse to give up', '諦めるのを拒む', '', ''],
+      ['resist', '動', '〜に抵抗する、我慢する', 'resist the temptation', '誘惑に抵抗する', 're(反して)|sist(立つ)', '押し返して踏みとどまる']
+    ],
+    11: [
+      ['transform', '動', '〜を一変させる、変形する', 'transform the city center', '都心を一変させる', 'trans(越えて)|form(形)', '別の形へガラッと変える'],
+      ['alter', '動', '〜を（一部）変える', 'alter the original design', '元の設計を少し変える', 'alter(別の)', '別仕様へ調整する'],
+      ['shift', '動', '移る、切り替える', 'shift to remote work', 'リモートワークへ移行する', '', ''],
+      ['occur', '動', '起こる、心に浮かぶ', 'earthquakes occur frequently', '地震が頻繁に起きる', 'oc(〜へ)|cur(走る)', '出来事が向かって走ってくる'],
+      ['arise', '動', '生じる、発生する', 'new problems arise', '新たな問題が生じる', '', ''],
+      ['emerge', '動', '現れる、浮上する', 'emerge from the shadows', '影から姿を現す', 'e(外へ)|merge(沈む)', '水面下から外へ浮上する'],
+      ['disappear', '動', '消える、姿を消す', 'disappear without a trace', '跡形もなく消える', 'dis(否定)|appear(現れる)', '視界から見えなくなる'],
+      ['persist', '動', '持続する、やり抜く', 'the pain still persists', '痛みがまだ続いている', 'per(貫いて)|sist(立つ)', 'ずっと立ち続けて残る'],
+      ['decline', '動', '減少する、丁重に断る', 'sales declined sharply', '売上が急減した', 'de(下へ)|cline(傾く)', '下向きに傾いて減る・辞退する'],
+      ['flourish', '動', '繁栄する、栄える', 'local culture flourished', '地域の文化が栄えた', 'flour(花)', '花が満開に咲き誇るように栄える']
+    ],
+    12: [
+      ['environment', '名', '環境', 'protect the environment', '環境を守る', 'en(中に)|viron(囲む)', '身の回りを取り囲むもの'],
+      ['agriculture', '名', '農業', 'sustainable agriculture', '持続可能な農業', 'agri(畑)|culture(耕す)', '畑を耕す産業'],
+      ['atmosphere', '名', '大気、雰囲気', 'a warm atmosphere', '温かい雰囲気', 'atmo(蒸気)|sphere(球)', '地球を包む空気と場の空気'],
+      ['pollution', '名', '汚染、公害', 'reduce ocean pollution', '海洋汚染を減らす', 'pol(前に)|lut(汚れ)', '自然が汚れること'],
+      ['resource', '名', '資源、財源', 'limited natural resources', '限られた天然資源', 're(再び)|source(泉)', '何度でも支えになる源'],
+      ['climate', '名', '気候', 'global climate change', '地球規模の気候変動', '', ''],
+      ['species', '名', '（生物の）種', 'protect rare species', '希少種を守る', '', ''],
+      ['ecosystem', '名', '生態系', 'balance of the ecosystem', '生態系のバランス', 'eco(家・環境)|system(体系)', '生き物と環境のつながり'],
+      ['disaster', '名', '災害、大惨事', 'natural disaster relief', '自然災害の救援', 'dis(悪い)|aster(星)', '悪い星回りによる災難'],
+      ['habitat', '名', '生息地', 'destroy wildlife habitats', '野生生物の生息地を壊す', 'habit(住む)', '生き物が棲みつく場所']
+    ],
+    13: [
+      ['community', '名', '地域社会、共同体', 'support the local community', '地域社会を支える', 'com(共に)|mun(分け合う)', '暮らしを共有する仲間'],
+      ['tradition', '名', '伝統', 'preserve ancient traditions', '古い伝統を守る', 'tra(渡す)|dit(与える)', '世代を超えて受け渡すもの'],
+      ['generation', '名', '世代', 'the younger generation', '若い世代', 'gen(生む)', '同じ時代に生まれた人々'],
+      ['population', '名', '人口', 'an aging population', '高齢化する人口', 'popul(人々)', '地域に住む人々の数'],
+      ['citizen', '名', '市民、国民', 'active global citizens', '行動的な地球市民', '', ''],
+      ['government', '名', '政府、統治', 'government regulations', '政府の規制', '', ''],
+      ['policy', '名', '政策、方針', 'foreign trade policy', '対外貿易政策', '', ''],
+      ['authority', '名', '権威、当局', 'local health authorities', '地域の保健当局', '', ''],
+      ['democracy', '名', '民主主義', 'values of democracy', '民主主義の価値観', 'demo(民衆)|cracy(支配)', '民衆が主役の政治'],
+      ['diversity', '名', '多様性', 'respect cultural diversity', '文化の多様性を尊重する', 'di(離れて)|vers(向く)', 'いろんな方向・個性が共存する']
+    ],
+    14: [
+      ['economy', '名', '経済、節約', 'boost the local economy', '地域経済を活性化する', '', ''],
+      ['industry', '名', '産業、勤勉', 'the tourism industry', '観光産業', '', ''],
+      ['benefit', '名', '利益、恩恵', 'mutual economic benefits', '双方の経済的利益', 'bene(良い)|fit(行う)', '良い結果をもたらすもの'],
+      ['profit', '名', '利益、もうけ', 'increase annual profits', '年間利益を増やす', 'pro(前へ)|fit(作る)', '事業で前に進んだ儲け'],
+      ['budget', '名', '予算', 'stay within the budget', '予算内に収める', '', ''],
+      ['consumer', '名', '消費者', 'protect consumer rights', '消費者の権利を守る', 'consume(消費する)|er(人)', '商品を買って使う人'],
+      ['career', '名', '経歴、職業生活', 'build a successful career', '充実したキャリアを築く', '', ''],
+      ['income', '名', '収入、所得', 'a steady monthly income', '安定した月収', 'in(中へ)|come(来る)', '手元に入ってくるお金'],
+      ['expense', '名', '費用、出費', 'cut travel expenses', '旅費を削減する', 'ex(外へ)|pense(払う)', '外へ出ていくお金'],
+      ['opportunity', '名', '機会、チャンス', 'seize a rare opportunity', 'めったにない好機をつかむ', 'op(〜へ)|port(港)', '追い風で港に入れる好機']
+    ],
+    15: [
+      ['technology', '名', '科学技術', 'advanced digital technology', '高度なデジタル技術', 'techno(技)|logy(学問)', 'ものづくりの技術体系'],
+      ['device', '名', '装置、機器', 'portable electronic devices', '携帯用電子機器', '', ''],
+      ['innovation', '名', '技術革新、新機軸', 'drive medical innovation', '医療革新を推進する', 'in(中へ)|nov(新しい)', '新しさを持ち込む変革'],
+      ['experiment', '名', '実験', 'conduct a lab experiment', '研究室で実験を行う', '', ''],
+      ['research', '名', '研究、調査', 'carry out medical research', '医学研究を行う', 're(何度も)|search(探す)', '繰り返し深く探求する'],
+      ['theory', '名', '理論、学説', 'test a scientific theory', '科学理論を検証する', '', ''],
+      ['symptom', '名', '症状、兆候', 'treat mild flu symptoms', '軽いインフル症状を治す', '', ''],
+      ['treatment', '名', '治療、扱い', 'receive proper treatment', '適切な治療を受ける', '', ''],
+      ['nutrition', '名', '栄養', 'balanced daily nutrition', 'バランスの良い毎日の栄養', '', ''],
+      ['substance', '名', '物質、本質', 'harmful chemical substances', '有害な化学物質', 'sub(下に)|stance(立つ)', '物の根底にある実体']
+    ],
+    16: [
+      ['evidence', '名', '証拠', 'solid scientific evidence', '確かな科学的証拠', 'e(外へ)|vid(見る)', 'はっきり目に見える裏付け'],
+      ['consequence', '名', '結果、重大性', 'accept the consequences', '結果を受け入れる', 'con(共に)|sequ(続く)', '行動のあとについてくる結果'],
+      ['influence', '名', '影響、影響力', 'strong media influence', 'メディアの強い影響力', 'in(中へ)|flu(流れる)', '中へ流れ込んで動かす力'],
+      ['factor', '名', '要因、要素', 'a key success factor', '成功の重要要因', 'fact(作る)|or', '結果を作り出す要素'],
+      ['purpose', '名', '目的、意図', 'the main purpose of study', '学習の主な目的', 'pur(前に)|pose(置く)', '目の前に据えたゴール'],
+      ['phenomenon', '名', '現象', 'a rare weather phenomenon', '珍しい気象現象', 'pheno(現れる)', '目の前に現れる出来事'],
+      ['circumstance', '名', '状況、事情', 'under normal circumstances', '通常の状況下では', 'circum(周囲)|stance(立つ)', '周りを取り囲む状況'],
+      ['tendency', '名', '傾向', 'a growing tendency', '高まる傾向', 'tend(向かう)', 'ある方向へ傾く性質'],
+      ['priority', '名', '優先事項', 'safety is our top priority', '安全が最優先事項だ', 'prior(より前の)|ity', '何より先に置くべきこと'],
+      ['strategy', '名', '戦略、計画', 'a long-term strategy', '長期的な戦略', '', '']
+    ],
+    17: [
+      ['attitude', '名', '態度、姿勢', 'a positive attitude', '前向きな態度', '', ''],
+      ['emotion', '名', '感情', 'control strong emotions', '強い感情を抑える', 'e(外へ)|mot(動く)', '心が動かされて外に出るもの'],
+      ['confidence', '名', '自信、信頼', 'gain self-confidence', '自信をつける', 'con(完全に)|fid(信じる)', '自分をしっかり信じる心'],
+      ['reputation', '名', '評判、名声', 'earn a great reputation', '高い評判を得る', 're(何度も)|put(考える)', '周囲から繰り返し評価される'],
+      ['responsibility', '名', '責任', 'take full responsibility', '全責任を負う', 'respond(答える)|ability', '結果にきちんと答えられる力'],
+      ['cooperation', '名', '協力', 'international cooperation', '国際協力', 'co(共に)|oper(働く)', '一緒に力を合わせること'],
+      ['conflict', '名', '対立、紛争', 'avoid unnecessary conflict', '不要な対立を避ける', 'con(共に)|flict(打つ)', '意見や勢力がぶつかり合う'],
+      ['prejudice', '名', '偏見', 'overcome racial prejudice', '人種的偏見をなくす', 'pre(前に)|jud(判断)', 'よく知る前に決めつけること'],
+      ['behavior', '名', '行動、振る舞い', 'study animal behavior', '動物の行動を研究する', '', ''],
+      ['perspective', '名', '視点、見方', 'from a global perspective', '世界的な視点から', 'per(通して)|spect(見る)', '物事を見通す角度']
+    ],
+    18: [
+      ['knowledge', '名', '知識', 'broad general knowledge', '幅広い一般知識', '', ''],
+      ['ability', '名', '能力', 'problem-solving ability', '問題解決能力', '', ''],
+      ['capacity', '名', '収容能力、才能', 'seating capacity of 500', '500席の収容能力', 'cap(つかむ・入れる)', 'どれだけ中に収められるか'],
+      ['skill', '名', '技能、スキル', 'communication skills', 'コミュニケーション力', '', ''],
+      ['degree', '名', '学位、程度', 'a university degree', '大学の学位', '', ''],
+      ['curriculum', '名', '教育課程、カリキュラム', 'update the school curriculum', '学校のカリキュラムを改訂する', '', ''],
+      ['intelligence', '名', '知能、知性', 'artificial intelligence', '人工知能', '', ''],
+      ['memory', '名', '記憶、思い出', 'improve short-term memory', '短期記憶を鍛える', '', ''],
+      ['method', '名', '方法、方式', 'an effective study method', '効果的な勉強法', '', ''],
+      ['discipline', '名', '規律、鍛錬、学問分野', 'strict self-discipline', '厳しい自己規律', '', '']
+    ],
+    19: [
+      ['transportation', '名', '交通機関、輸送', 'public transportation', '公共交通機関', 'trans(越えて)|port(運ぶ)', '人や物を遠くへ運ぶ仕組み'],
+      ['vehicle', '名', '乗り物、車両', 'electric vehicles', '電気自動車', '', ''],
+      ['facility', '名', '施設、設備', 'modern sports facilities', '近代的なスポーツ施設', '', ''],
+      ['neighborhood', '名', '近所、地域', 'a quiet neighborhood', '静かな住宅街', '', ''],
+      ['resident', '名', '住民', 'local residents', '地元の住民', 're(後ろに)|sid(座る)', 'その土地に腰を下ろして住む人'],
+      ['passenger', '名', '乗客', 'train passengers', '電車の乗客', '', ''],
+      ['destination', '名', '目的地', 'a popular tourist destination', '人気の観光目的地', '', ''],
+      ['accommodation', '名', '宿泊施設', 'book hotel accommodation', '宿泊施設を予約する', '', ''],
+      ['landscape', '名', '風景、景観', 'beautiful mountain landscape', '美しい山の風景', '', ''],
+      ['architecture', '名', '建築、建築様式', 'traditional Japanese architecture', '日本の伝統建築', '', '']
+    ],
+    20: [
+      ['crisis', '名', '危機', 'an energy crisis', 'エネルギー危機', '', ''],
+      ['shortage', '名', '不足、欠乏', 'a severe water shortage', '深刻な水不足', 'short(足りない)|age', '必要な量が足りていない状態'],
+      ['poverty', '名', '貧困', 'fight global poverty', '世界の貧困と戦う', '', ''],
+      ['crime', '名', '犯罪', 'lower the crime rate', '犯罪率を下げる', '', ''],
+      ['obstacle', '名', '障害、妨げ', 'remove major obstacles', '大きな障害を取り除く', 'ob(前に)|sta(立つ)', '進路の前に立ちはだかる壁'],
+      ['threat', '名', '脅威、恐れ', 'a serious threat to health', '健康への深刻な脅威', '', ''],
+      ['risk', '名', '危険、リスク', 'reduce the risk of injury', 'けがのリスクを減らす', '', ''],
+      ['solution', '名', '解決策', 'find a practical solution', '実用的な解決策を見つける', 'solu(解く)|tion', '問題をほどく答え'],
+      ['measure', '名', '対策、措置、尺度', 'take safety measures', '安全対策を講じる', '', ''],
+      ['campaign', '名', '運動、キャンペーン', 'an awareness campaign', '啓発キャンペーン', '', '']
+    ],
+    21: [
+      ['adequate', '形', '十分な、適切な', 'adequate sleep every night', '毎晩十分な睡眠', 'ad(〜へ)|equ(等しい)', '必要ラインとイコールで不足なし'],
+      ['appropriate', '形', '適切な、ふさわしい', 'appropriate clothes for work', '仕事にふさわしい服装', 'ap(〜へ)|propri(固有の)', 'その場にぴったり合う'],
+      ['essential', '形', '不可欠な、本質的な', 'water is essential for life', '水は生命に不可欠だ', 'ess(存在する)|ential', 'なくては成り立たない核'],
+      ['significant', '形', '重要な、かなりの', 'a significant improvement', '大きな改善', 'sign(印)|fic(作る)', '印がつくほど意味ある変化'],
+      ['crucial', '形', '極めて重要な、決定的な', 'play a crucial role', '決定的な役割を果たす', 'cruc(十字路)', '運命を分ける十字路ほど重要'],
+      ['fundamental', '形', '基本的な、根本的な', 'fundamental human rights', '基本的人権', 'fund(土台)', '建物の基礎となるほど根本的'],
+      ['vital', '形', '不可欠な、生命に関わる', 'vital information', '極めて重要な情報', 'vit(命)', '命に関わるほど大事'],
+      ['primary', '形', '主な、第一の', 'the primary reason', '第一の理由', 'prim(最初の)', '一番先に来る最重要事項'],
+      ['relevant', '形', '関連のある、適切な', 'relevant work experience', '関連する職務経験', '', ''],
+      ['suitable', '形', '適した、ふさわしい', 'suitable for beginners', '初心者に適した', '', '']
+    ],
+    22: [
+      ['available', '形', '利用できる、手に入る', 'seats available today', '本日利用可能な席', 'a(〜へ)|vail(力・価値)', 'いつでも役に立てられる状態'],
+      ['convenient', '形', '便利な、都合のよい', 'a convenient store nearby', '近くの便利な店', 'con(共に)|ven(来る)', '条件がうまく集まって便利'],
+      ['efficient', '形', '効率的な、有能な', 'an efficient heating system', '効率的な暖房設備', 'ef(外へ)|fic(作る)', '少ない労力で成果を出し切る'],
+      ['effective', '形', '効果的な', 'an effective medicine', 'よく効く薬', '', ''],
+      ['practical', '形', '実用的な、現実的な', 'practical English skills', '実用的な英語力', 'pract(実行する)', '現場で実際に使える'],
+      ['flexible', '形', '柔軟な、融通の利く', 'flexible working hours', '柔軟な勤務時間', 'flex(曲げる)|ible', '状況に合わせて曲げられる'],
+      ['reliable', '形', '信頼できる', 'a reliable news source', '信頼できる情報源', 'rely(頼る)|able', '安心して頼りにできる'],
+      ['sustainable', '形', '持続可能な', 'sustainable development', '持続可能な開発', 'sustain(維持)|able', '将来までずっと続けられる'],
+      ['portable', '形', '持ち運びできる', 'a portable charger', '携帯用充電器', 'port(運ぶ)|able', '軽くて持ち運べる'],
+      ['accurate', '形', '正確な', 'accurate weather forecasts', '正確な天気予報', 'ac(〜へ)|cur(注意)', '隅々まで注意が行き届いた']
+    ],
+    23: [
+      ['obvious', '形', '明らかな、明白な', 'an obvious advantage', '明らかな利点', 'ob(前に)|via(道)', '道のど真ん中で誰の目にも明らか'],
+      ['apparent', '形', '明白な、一見〜の', 'no apparent reason', 'はっきりした理由なし', '', ''],
+      ['ambiguous', '形', '曖昧な、多義的な', 'an ambiguous statement', '曖昧な発言', 'ambi(両方)|ag(動く)', '両方に揺れて定まらない'],
+      ['vague', '形', '漠然とした、曖昧な', 'a vague memory', 'ぼんやりした記憶', '', ''],
+      ['inevitable', '形', '避けられない、必然的な', 'an inevitable outcome', '避けられない結末', 'in(否定)|evit(避ける)|able', 'どうやっても避けられない'],
+      ['probable', '形', 'ありそうな、起こりそうな', 'the most probable cause', '最も可能性の高い原因', '', ''],
+      ['potential', '形', '潜在的な、可能性のある', 'potential customers', '潜在的な顧客', 'pot(力)', '内に秘めた力を持っている'],
+      ['specific', '形', '具体的な、特定の', 'specific examples', '具体的な例', '', ''],
+      ['complex', '形', '複雑な', 'a complex network', '複雑なネットワーク', 'com(共に)|plex(編む)', '幾重にも編み込まれている'],
+      ['abstract', '形', '抽象的な', 'abstract concepts', '抽象的な概念', 'abs(離れて)|tract(引く)', '具体物から要素だけ引き抜く']
+    ],
+    24: [
+      ['anxious', '形', '心配して、切望して', 'anxious about the exam', '試験が心配だ', '', ''],
+      ['curious', '形', '好奇心の強い', 'curious about history', '歴史に興味津々だ', '', ''],
+      ['eager', '形', '熱望して、熱心な', 'eager to learn more', 'もっと学びたがっている', '', ''],
+      ['enthusiastic', '形', '熱狂的な、熱心な', 'an enthusiastic crowd', '熱狂的な観客', '', ''],
+      ['grateful', '形', '感謝している', 'grateful for your support', '支援に感謝している', '', ''],
+      ['generous', '形', '寛大な、気前のよい', 'a generous donation', '気前のよい寄付', '', ''],
+      ['patient', '形', '忍耐強い', 'be patient with children', '子どもに辛抱強く接する', '', ''],
+      ['sensitive', '形', '敏感な、繊細な', 'sensitive to cold', '寒さに敏感だ', 'sens(感じる)', '小さな刺激も感じ取りやすい'],
+      ['confident', '形', '自信のある', 'confident in the result', '結果に自信がある', 'con(完全に)|fid(信じる)', '確信を持っている'],
+      ['independent', '形', '独立した、自立した', 'financially independent', '経済的に自立した', 'in(否定)|depend(頼る)', '人に頼らず自分で立つ']
+    ],
+    25: [
+      ['enormous', '形', '巨大な、莫大な', 'an enormous amount of data', '莫大な量のデータ', 'e(外へ)|norm(基準)', '普通の基準を大きくはみ出す'],
+      ['massive', '形', '大規模な、巨大な', 'a massive earthquake', '巨大地震', '', ''],
+      ['vast', '形', '広大な、膨大な', 'a vast desert', '広大な砂漠', '', ''],
+      ['tremendous', '形', 'ものすごい、莫大な', 'a tremendous effort', '大変な努力', '', ''],
+      ['scarce', '形', '乏しい、不足した', 'scarce natural resources', '乏しい天然資源', '', ''],
+      ['abundant', '形', '豊富な', 'abundant fresh water', '豊富な淡水', 'ab(離れて)|und(波)', '波があふれ出るほどたっぷり'],
+      ['sufficient', '形', '十分な', 'sufficient evidence', '十分な証拠', 'suf(下から)|fic(満たす)', '必要量をしっかり満たす'],
+      ['moderate', '形', '適度な、穏健な', 'moderate daily exercise', '適度な毎日の運動', '', ''],
+      ['severe', '形', '厳しい、深刻な', 'severe weather conditions', '厳しい気象条件', '', ''],
+      ['extreme', '形', '極端な、過激な', 'extreme heat waves', '極端な熱波', '', '']
+    ],
+    26: [
+      ['temporary', '形', '一時的な', 'a temporary solution', '一時的な解決策', 'temp(時間)', '限られた時間だけのもの'],
+      ['permanent', '形', '永久の、永続的な', 'a permanent job', '正社員の仕事', 'per(ずっと)|man(留まる)', 'ずっと留まり続ける'],
+      ['annual', '形', '年1回の、年間の', 'an annual festival', '毎年恒例の祭り', 'ann(年)', '1年ごとに巡ってくる'],
+      ['frequent', '形', '頻繁な', 'frequent bus service', '頻繁なバス運行', '', ''],
+      ['constant', '形', '絶え間ない、一定の', 'constant practice', '絶え間ない練習', 'con(共に)|st(立つ)', 'ぶれずにずっと立ち続ける'],
+      ['gradual', '形', '徐々の、段階的な', 'a gradual recovery', '緩やかな回復', 'grad(歩み・段階)', '一歩ずつ段階を踏む'],
+      ['rapid', '形', '急速な、速い', 'rapid technological growth', '急速な技術発展', '', ''],
+      ['recent', '形', '最近の', 'recent scientific studies', '最近の科学研究', '', ''],
+      ['ancient', '形', '古代の、大昔の', 'ancient civilizations', '古代文明', '', ''],
+      ['contemporary', '形', '現代の、同時代の', 'contemporary art', '現代アート', 'con(共に)|temp(時)', '同じ時代を生きている']
+    ],
+    27: [
+      ['domestic', '形', '国内の、家庭の', 'domestic flights', '国内線', 'dom(家)', '自分の家・国内の内側'],
+      ['international', '形', '国際的な', 'international trade', '国際貿易', 'inter(間)|nation(国)', '国と国の間を結ぶ'],
+      ['urban', '形', '都会の、都市の', 'urban development', '都市開発', '', ''],
+      ['rural', '形', '田舎の、農村の', 'rural communities', '農村地域', '', ''],
+      ['global', '形', '世界的な、地球規模の', 'global warming', '地球温暖化', 'glob(球・地球)', '地球丸ごとの規模'],
+      ['cultural', '形', '文化的な', 'cultural exchange', '文化交流', '', ''],
+      ['traditional', '形', '伝統的な', 'traditional crafts', '伝統工芸', '', ''],
+      ['official', '形', '公式の、公的な', 'an official announcement', '公式発表', '', ''],
+      ['public', '形', '公の、公共の', 'public health services', '公衆衛生サービス', '', ''],
+      ['private', '形', '個人の、民間の', 'private companies', '民間企業', '', '']
+    ],
+    28: [
+      ['actually', '副', '実際は、実は', 'it actually worked well', '実際うまくいった', '', ''],
+      ['eventually', '副', '結局、ついには', 'eventually reached the top', 'ついに頂上に着いた', 'event(結果)|ually', '紆余曲折の末にたどり着く'],
+      ['immediately', '副', '直ちに、すぐに', 'respond immediately', '直ちに返答する', 'im(ない)|medi(中間)', '間に何も挟まずすぐ'],
+      ['gradually', '副', '徐々に、だんだん', 'gradually get used to it', 'だんだん慣れてくる', 'grad(段階)|ually', '少しずつステップを踏む'],
+      ['frequently', '副', '頻繁に', 'visit Tokyo frequently', '頻繁に東京を訪れる', '', ''],
+      ['rarely', '副', 'めったに〜ない', 'rarely eats fast food', 'めったにファストフードを食べない', '', ''],
+      ['extremely', '副', '極めて、非常に', 'extremely difficult task', '極めて難しい課題', '', ''],
+      ['significantly', '副', '大幅に、著しく', 'costs rose significantly', '費用が大幅に上がった', '', ''],
+      ['approximately', '副', 'およそ、約', 'approximately two hours', 'およそ2時間', 'ap(〜へ)|proxim(近い)', '正確な数値に極めて近い'],
+      ['especially', '副', '特に', 'especially in winter', '特に冬に', '', '']
+    ],
+    29: [
+      ['effect', '名', '効果、影響', 'a positive side effect', '良い副次効果', 'ef(外へ)|fect(作る)', 'affect(動詞:影響する)とセット暗記'],
+      ['attitude', '名', '態度', 'change your attitude', '態度を改める', '', 'altitude(高度)とスペル注意'],
+      ['altitude', '名', '高度、標高', 'fly at high altitude', '高高度を飛ぶ', 'alt(高い)', 'attitude(態度)と区別'],
+      ['adaptable', '形', '適応力のある', 'highly adaptable animals', '適応力の高い動物', 'ad(〜へ)|apt(合う)', '環境変化に柔軟な'],
+      ['respectful', '形', '敬意を払う、礼儀正しい', 'be respectful to elders', '年長者に礼儀正しく', '', 'respective(それぞれの)と区別'],
+      ['respective', '形', 'それぞれの', 'return to respective homes', 'それぞれの家へ帰る', '', 'respectful(礼儀正しい)と区別'],
+      ['sensible', '形', '分別のある、賢明な', 'a sensible decision', '賢明な判断', '', 'sensitive(敏感な)と区別'],
+      ['economic', '形', '経済の', 'economic growth', '経済成長', '', 'economical(節約になる)と区別'],
+      ['economical', '形', '経済的な、節約になる', 'an economical hybrid car', '燃費の良いハイブリッド車', '', 'economic(経済の)と区別'],
+      ['compliment', '名', '褒め言葉、賛辞', 'pay her a compliment', '彼女を褒める', '', 'complement(補完する)と区別']
+    ],
+    30: [
+      ['address', '動', '（問題に）取り組む、演説する', 'address climate issues', '気候問題に取り組む', 'ad(〜へ)|dress(真っすぐ向ける)', '住所だけでなく「問題に正面から向き合う」'],
+      ['feature', '動', '〜を特集する、特徴とする', 'feature local artists', '地元アーティストを特集する', '', '名詞では「特徴」'],
+      ['issue', '名', '問題点、発行号', 'discuss social issues', '社会問題を議論する', '', '動詞では「発行する」'],
+      ['charge', '名', '料金、責任、充電', 'free of charge', '無料で', '', '動詞では「請求する・充電する」'],
+      ['content', '形', '満足している', 'content with the result', '結果に満足している', '', '名詞では「中身・コンテンツ」'],
+      ['conduct', '動', '（調査などを）実施する', 'conduct a national survey', '全国調査を実施する', 'con(共に)|duct(導く)', '指揮して進める・実施する'],
+      ['object', '動', '反対する', 'object to the new rule', '新しい規則に反対する', 'ob(向かって)|ject(投げる)', '名詞は「物体・目的」、動詞は「異議を唱える」'],
+      ['reserve', '動', '〜を予約する、取っておく', 'reserve a table for two', '2人用の席を予約する', 're(後ろに)|serve(保つ)', '自分の分を後ろに確保しておく'],
+      ['yield', '動', '（作物・利益を）生み出す、譲る', 'yield positive results', '良い結果を生み出す', '', '英検2級長文の重要多義語'],
+      ['engage', '動', '〜に従事する、魅了する', 'engage in volunteer work', 'ボランティア活動に従事する', '', 'be engaged in〜で「従事する」']
+    ]
+  };
+
+  // 全300語をフラット配列に展開
+  const WORDS = [];
+  UNIT_DEFS.forEach(u => {
+    const list = RAW_WORDS_BY_UNIT[u.id] || [];
+    list.forEach((row, idx) => {
+      WORDS.push({
+        id: `u${u.id}_${String(idx + 1).padStart(2, '0')}`,
+        unit: u.id,
+        cat: u.cat,
+        word: row[0],
+        pos: row[1],
+        meaning: row[2],
+        colloc: row[3],
+        collocJa: row[4],
+        etymParts: row[5] ? row[5].split('|') : [],
+        etymNote: row[6] || ''
+      });
+    });
+  });
+
+  /* =========================================================
+   * 3. 状態管理（インメモリ・即座に成長＆解放が楽しいRPG設計）
+   * ========================================================= */
+  const RANKS = [
+    { lv: 1, title: '見習いタイパー' },
+    { lv: 2, title: '8BIT 単語ハンター' },
+    { lv: 3, title: 'スキマ時間の達人' },
+    { lv: 5, title: '語彙バスター' },
+    { lv: 8, title: '英検2級チャレンジャー' },
+    { lv: 12, title: '高速スペルナイト' },
+    { lv: 18, title: '合格ライン突破者' },
+    { lv: 25, title: '伝説の英単語マスター' }
+  ];
+
+  const THEMES = [
+    { id: 'fc', name: 'FC CLASSIC', desc: '王道ファミコン紺＆ゴールド', cost: 0 },
+    { id: 'gb', name: 'GB POCKET', desc: '懐かしの4階調グリーン液晶', cost: 40 },
+    { id: 'arcade', name: 'ARCADE NEON', desc: '80年代アーケードネオン配色', cost: 80 }
+  ];
+
+  const BADGES = [
+    { id: 'first_clear', name: '初陣クリア', desc: '最初の1セットを完走する' },
+    { id: 'combo5', name: 'FEVER突入', desc: '5連続コンボを達成する' },
+    { id: 'combo10', name: '神速10連撃', desc: '10連続コンボを達成する' },
+    { id: 'perfect_set', name: 'ノーミス完走', desc: 'ミス0・時間切れ0でセット完了' },
+    { id: 'words20', name: '習得20語突破', desc: '習得済単語が20語に達する' },
+    { id: 'weak_buster', name: '苦手バスター', desc: '苦手・あやふや特訓を完走する' }
+  ];
+
+  const State = {
+    // wordId -> 0:未学習, 1:苦手, 2:あやふや, 3:習得済
+    wordStatus: {},
+    exp: 0,
+    level: 1,
+    coins: 0,
+    todayWords: 0,
+    bestCombo: 0,
+    setsCleared: 0,
+    weakDrillsCleared: 0,
+    unlockedThemes: new Set(['fc']),
+    activeTheme: 'fc',
+    unlockedBadges: new Set(),
+    missions: [
+      { id: 'm1', label: '5語クリアする', goal: 5, prog: 0, reward: 20, done: false },
+      { id: 'm2', label: '5 COMBO達成', goal: 5, prog: 0, reward: 25, done: false },
+      { id: 'm3', label: '15語クリアする', goal: 15, prog: 0, reward: 40, done: false }
+    ],
+
+    getStatus(id) {
+      return this.wordStatus[id] || 0;
+    },
+
+    setStatus(id, lv) {
+      this.wordStatus[id] = lv;
+    },
+
+    expForNext(lv) {
+      return 80 + (lv - 1) * 45;
+    },
+
+    getRankTitle() {
+      let title = RANKS[0].title;
+      for (const r of RANKS) {
+        if (this.level >= r.lv) title = r.title;
+      }
+      return title;
+    },
+
+    addExpAndCoins(addExp, addCoins) {
+      this.exp += addExp;
+      this.coins += addCoins;
+      let leveledUp = false;
+      while (this.exp >= this.expForNext(this.level)) {
+        this.exp -= this.expForNext(this.level);
+        this.level++;
+        leveledUp = true;
+      }
+      return leveledUp;
+    },
+
+    checkMissions(comboNow) {
+      const newlyDone = [];
+      this.missions.forEach(m => {
+        if (m.done) return;
+        if (m.id === 'm1' || m.id === 'm3') m.prog = this.todayWords;
+        if (m.id === 'm2') m.prog = Math.max(m.prog, comboNow);
+        if (m.prog >= m.goal) {
+          m.done = true;
+          this.coins += m.reward;
+          newlyDone.push(m);
+        }
+      });
+      return newlyDone;
+    },
+
+    unlockBadge(badgeId) {
+      if (this.unlockedBadges.has(badgeId)) return null;
+      this.unlockedBadges.add(badgeId);
+      this.coins += 15;
+      return BADGES.find(b => b.id === badgeId) || null;
+    },
+
+    resetAll() {
+      this.wordStatus = {};
+      this.exp = 0;
+      this.level = 1;
+      this.coins = 0;
+      this.todayWords = 0;
+      this.bestCombo = 0;
+      this.setsCleared = 0;
+      this.weakDrillsCleared = 0;
+      this.unlockedThemes = new Set(['fc']);
+      this.activeTheme = 'fc';
+      this.unlockedBadges = new Set();
+      this.missions.forEach(m => { m.prog = 0; m.done = false; });
+      document.body.setAttribute('data-theme', 'fc');
+    }
+  };
+
+  /* =========================================================
+   * 4. フラッピー風・明るい長調 8bit チップチューンBGM＆SE
+   *    ※著作権に配慮した完全オリジナル曲
+   *    ※ファミコン2A03風の25%パルス波(PeriodicWave)＋三角波ベース＋ノイズ
+   * ========================================================= */
+  const ChipAudio = {
+    ctx: null,
+    pulse25Wave: null,
+    pulse12Wave: null,
+    masterGain: null,
+    bgmGain: null,
+    bgmEnabled: true,
+    isPlaying: false,
+    timerId: null,
+    step: 0,
+    bpm: 146,
+
+    // Cメジャー（明るい長調）で2拍子に軽快に跳ねるパズルアクション風オリジナル64ステップ
+    LEAD: [
+      // Aメロ: ポンポン跳ねる陽気なステップ（C5=72, E5=76, G5=79, A5=81）
+      72, 0, 76, 79,  81, 0, 79, 0,   76, 0, 74, 72,  74, 0, 0, 0,
+      74, 0, 77, 81,  83, 0, 81, 0,   79, 0, 77, 74,  76, 0, 0, 0,
+      // Bメロ: さらに明るく駆け上がって着地するループ構成
+      84, 0, 81, 79,  81, 0, 76, 0,   77, 0, 79, 81,  79, 0, 0, 0,
+      76, 79, 84, 0,  81, 0, 77, 0,   74, 0, 79, 0,   72, 0, 0, 0
+    ],
+    // 裏拍「チャッ・チャッ」を刻む軽快なハーモニー（12.5%パルス波）
+    CHORD_TICK: [
+      0, 0, 67, 0,   0, 0, 67, 0,    0, 0, 67, 0,   0, 0, 65, 0,
+      0, 0, 69, 0,   0, 0, 69, 0,    0, 0, 67, 0,   0, 0, 67, 0,
+      0, 0, 72, 0,   0, 0, 69, 0,    0, 0, 69, 0,   0, 0, 67, 0,
+      0, 0, 72, 0,   0, 0, 69, 0,    0, 0, 67, 0,   0, 0, 64, 0
+    ],
+    // 2拍子「ズン・ポン・ズン・ポン」跳ねる三角波ベース（C3=48〜C4=60）
+    BASS: [
+      48, 0, 55, 0,  48, 0, 55, 0,   48, 0, 55, 0,  50, 0, 55, 0,
+      50, 0, 57, 0,  53, 0, 57, 0,   55, 0, 59, 0,  48, 0, 55, 0,
+      53, 0, 60, 0,  48, 0, 55, 0,   50, 0, 57, 0,  55, 0, 59, 0,
+      48, 0, 55, 0,  53, 0, 60, 0,   55, 0, 59, 0,  48, 0, 55, 0
+    ],
+
+    midiToFreq(m) {
+      return 440 * Math.pow(2, (m - 69) / 12);
+    },
+
+    createDutyWave(ctx, duty) {
+      const N = 32;
+      const real = new Float32Array(N);
+      const imag = new Float32Array(N);
+      for (let n = 1; n < N; n++) {
+        // フーリエ級数で25% / 12.5%デューティ比パルス波を生成
+        imag[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * duty);
+      }
+      return ctx.createPeriodicWave(real, imag);
+    },
+
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.pulse25Wave = this.createDutyWave(this.ctx, 0.25);
+        this.pulse12Wave = this.createDutyWave(this.ctx, 0.125);
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 4200;
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 0.85;
+
+        this.bgmGain = this.ctx.createGain();
+        this.bgmGain.gain.value = 0.22;
+
+        this.bgmGain.connect(lp);
+        lp.connect(this.masterGain);
+        this.masterGain.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    },
+
+    setDucking(isDucked) {
+      if (!this.ctx || !this.bgmGain) return;
+      const now = this.ctx.currentTime;
+      const target = isDucked ? 0.04 : 0.22;
+      this.bgmGain.gain.cancelScheduledValues(now);
+      this.bgmGain.gain.setTargetAtTime(target, now, 0.05);
+    },
+
+    setUrgency(remainRatio) {
+      if (remainRatio > 0.5) {
+        this.bpm = 146;
+      } else if (remainRatio > 0.25) {
+        const t = (0.5 - remainRatio) / 0.25;
+        this.bpm = Math.round(146 + t * 30);
+      } else {
+        const t = (0.25 - Math.max(0, remainRatio)) / 0.25;
+        this.bpm = Math.round(176 + t * 28);
+      }
+    },
+
+    startBgm() {
+      if (!this.bgmEnabled) return;
+      this.init();
+      if (!this.ctx || this.isPlaying) return;
+      this.isPlaying = true;
+      this.step = 0;
+      this.loop();
+    },
+
+    stopBgm() {
+      this.isPlaying = false;
+      if (this.timerId) {
+        clearTimeout(this.timerId);
+        this.timerId = null;
+      }
+    },
+
+    loop() {
+      if (!this.isPlaying || !this.bgmEnabled) return;
+      const stepSec = (60 / this.bpm) / 4;
+      this.playStep(this.step, stepSec);
+      this.step = (this.step + 1) % this.LEAD.length;
+      this.timerId = setTimeout(() => this.loop(), stepSec * 1000);
+    },
+
+    playStep(idx, stepSec) {
+      if (!this.ctx || !this.bgmGain) return;
+      const now = this.ctx.currentTime;
+
+      // 1. 25%パルス波リード（愛嬌のあるスタッカート）
+      const m = this.LEAD[idx];
+      if (m > 0) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.setPeriodicWave(this.pulse25Wave);
+        osc.frequency.setValueAtTime(this.midiToFreq(m), now);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.01, now + stepSec * 1.25);
+        osc.connect(g);
+        g.connect(this.bgmGain);
+        osc.start(now);
+        osc.stop(now + stepSec * 1.3);
+      }
+
+      // 2. 裏拍 12.5%パルス波「チャッ」伴奏
+      const c = this.CHORD_TICK[idx];
+      if (c > 0) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.setPeriodicWave(this.pulse12Wave);
+        osc.frequency.setValueAtTime(this.midiToFreq(c), now);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.008, now + stepSec * 0.75);
+        osc.connect(g);
+        g.connect(this.bgmGain);
+        osc.start(now);
+        osc.stop(now + stepSec * 0.8);
+      }
+
+      // 3. 三角波ベース（ズン・ポンと軽快に跳ねる）
+      const b = this.BASS[idx];
+      if (b > 0) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(this.midiToFreq(b), now);
+        g.gain.setValueAtTime(0.46, now);
+        g.gain.exponentialRampToValueAtTime(0.02, now + stepSec * 1.15);
+        osc.connect(g);
+        g.connect(this.bgmGain);
+        osc.start(now);
+        osc.stop(now + stepSec * 1.2);
+      }
+
+      // 4. 8bitノイズドラム（裏拍の軽いスネア風）
+      if (idx % 4 === 2) {
+        this.playNoise(now, 0.032, 0.09);
+      }
+    },
+
+    playNoise(startTime, dur, vol) {
+      if (!this.ctx || !this.bgmGain) return;
+      const len = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 3400;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(vol, startTime);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(this.bgmGain);
+      src.start(startTime);
+    },
+
+    // --- 8bit 効果音 ---
+    playHit(stepIdx, isFever) {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.setPeriodicWave(this.pulse25Wave);
+      const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+      const base = scale[stepIdx % scale.length] * (isFever ? 1.25 : 1);
+      osc.frequency.setValueAtTime(base, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.2, now + 0.04);
+      g.gain.setValueAtTime(0.16, now);
+      g.gain.exponentialRampToValueAtTime(0.005, now + 0.055);
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    },
+
+    playMiss() {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.linearRampToValueAtTime(95, now + 0.11);
+      g.gain.setValueAtTime(0.16, now);
+      g.gain.exponentialRampToValueAtTime(0.005, now + 0.12);
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    },
+
+    playClear() {
+      this.init();
+      if (!this.ctx) return;
+      // コイン獲得＋クリア風ピコピコ和音
+      [783.99, 1046.5, 1318.5].forEach((f, i) => {
+        const t = this.ctx.currentTime + i * 0.05;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.setPeriodicWave(this.pulse25Wave);
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.005, t + 0.15);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(t);
+        osc.stop(t + 0.16);
+      });
+    },
+
+    playLevelUp() {
+      this.init();
+      if (!this.ctx) return;
+      // 8bit RPG風レベルアップファンファーレ
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      const times = [0, 0.07, 0.14, 0.21, 0.30, 0.38];
+      notes.forEach((f, i) => {
+        const t = this.ctx.currentTime + times[i];
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.setPeriodicWave(this.pulse25Wave);
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.005, t + (i === 5 ? 0.35 : 0.09));
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(t);
+        osc.stop(t + (i === 5 ? 0.36 : 0.1));
+      });
+    },
+
+    playTimeout() {
+      this.init();
+      if (!this.ctx) return;
+      [392, 349.23, 293.66, 261.63].forEach((f, i) => {
+        const t = this.ctx.currentTime + i * 0.08;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.005, t + 0.13);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(t);
+        osc.stop(t + 0.14);
+      });
+    }
+  };
+
+  /* =========================================================
+   * 5. 英語＋日本語訳 ゆっくり連続読み上げ（BGMダッキング連動）
+   * ========================================================= */
+  const Speech = {
+    enabled: true,
+    enVoice: null,
+    jaVoice: null,
+    seq: 0,
+
+    init() {
+      if (!('speechSynthesis' in window)) return;
+      const pick = () => {
+        const v = window.speechSynthesis.getVoices();
+        this.enVoice =
+          v.find(x => x.lang === 'en-US' && /Google|Natural|Samantha/i.test(x.name)) ||
+          v.find(x => x.lang === 'en-US') ||
+          v.find(x => x.lang.startsWith('en'));
+        this.jaVoice =
+          v.find(x => x.lang === 'ja-JP' && /Google|Kyoko|O-Ren|Nanami/i.test(x.name)) ||
+          v.find(x => x.lang.startsWith('ja'));
+      };
+      pick();
+      window.speechSynthesis.onvoiceschanged = pick;
+    },
+
+    stop() {
+      this.seq++;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      ChipAudio.setDucking(false);
+    },
+
+    speakEnThenJa(enText, jaText, onDone) {
+      this.stop();
+      const mySeq = this.seq;
+      if (!this.enabled || !('speechSynthesis' in window)) {
+        if (onDone) onDone();
+        return;
+      }
+
+      ChipAudio.setDucking(true);
+      let called = false;
+      const finish = () => {
+        if (called || mySeq !== this.seq) return;
+        called = true;
+        ChipAudio.setDucking(false);
+        if (onDone) onDone();
+      };
+      const safety = setTimeout(finish, 4600);
+
+      const uEn = new SpeechSynthesisUtterance(enText);
+      if (this.enVoice) uEn.voice = this.enVoice;
+      uEn.lang = 'en-US';
+      uEn.rate = 0.78;
+
+      uEn.onend = () => {
+        if (mySeq !== this.seq) return;
+        setTimeout(() => {
+          if (mySeq !== this.seq) return;
+          if (!jaText) {
+            clearTimeout(safety);
+            finish();
+            return;
+          }
+          const cleanJa = jaText.replace(/[〜～]/g, '').replace(/（.*?）/g, '').trim();
+          const uJa = new SpeechSynthesisUtterance(cleanJa);
+          if (this.jaVoice) uJa.voice = this.jaVoice;
+          uJa.lang = 'ja-JP';
+          uJa.rate = 0.92;
+          uJa.onend = uJa.onerror = () => {
+            clearTimeout(safety);
+            finish();
+          };
+          window.speechSynthesis.speak(uJa);
+        }, 200);
+      };
+
+      uEn.onerror = () => {
+        clearTimeout(safety);
+        finish();
+      };
+
+      window.speechSynthesis.speak(uEn);
+    },
+
+    speakEnOnly(enText) {
+      this.stop();
+      if (!this.enabled || !('speechSynthesis' in window)) return;
+      const mySeq = this.seq;
+      ChipAudio.setDucking(true);
+      const u = new SpeechSynthesisUtterance(enText);
+      if (this.enVoice) u.voice = this.enVoice;
+      u.lang = 'en-US';
+      u.rate = 0.78;
+      const safety = setTimeout(() => {
+        if (mySeq === this.seq) ChipAudio.setDucking(false);
+      }, 2200);
+      u.onend = u.onerror = () => {
+        clearTimeout(safety);
+        if (mySeq === this.seq) ChipAudio.setDucking(false);
+      };
+      window.speechSynthesis.speak(u);
+    }
+  };
+
+  /* =========================================================
+   * 6. メインアプリ制御
+   * ========================================================= */
+  const App = {
+    mode: 'show',        // 'show' | 'mask' | 'blank'
+    sessionSize: 5,      // 5 | 10
+    activeCat: 'verb',   // 'verb' | 'noun' | 'adj' | 'mix'
+    vocabFilter: 'all',
+    lastLaunch: null,
+
+    queue: [],
+    qIndex: 0,
+    charIndex: 0,
+    maskSet: new Set(),
+    combo: 0,
+    inFeedback: false,
+
+    // タイマー関連
+    limitMs: 10000,
+    qStartPerf: 0,
+    firstKeyPerf: 0,
+    rafId: null,
+
+    // 問題・セッション成績
+    curMiss: 0,
+    curHint: 0,
+    sessionExp: 0,
+    sessionCoins: 0,
+    results: [],
+
+    // 自動進行タイマー
+    autoPaused: false,
+    autoRafId: null,
+    autoStartPerf: 0,
+    autoDurationMs: 2200,
+    autoElapsedMs: 0,
+
+    // 入力防御＆UI補助
+    lastPhysicalKeyPerf: 0,
+    kanaTimer: null,
+    toastTimer: null,
+    resetConfirmArmed: false,
+    resetArmTimer: null,
+
+    init() {
+      Speech.init();
+      this.injectStaticIcons();
+      this.bindEvents();
+      this.renderHome();
+    },
+
+    injectStaticIcons() {
+      this.updateHeaderButtons();
+      document.getElementById('iconCoinHud').innerHTML = PX_ICON.coin;
+      document.getElementById('iconBoltHud').innerHTML = PX_ICON.bolt;
+      document.getElementById('iconPlayQuest').innerHTML = PX_ICON.play;
+      document.getElementById('iconFlameWeak').innerHTML = PX_ICON.flame;
+      document.getElementById('btnHint').innerHTML = `${PX_ICON.hint}<span>1文字</span>`;
+      document.getElementById('btnReplay').innerHTML = PX_ICON.speakerOn;
+    },
+
+    updateHeaderButtons() {
+      const bv = document.getElementById('btnToggleVoice');
+      bv.innerHTML = `${Speech.enabled ? PX_ICON.speakerOn : PX_ICON.speakerOff}<span>音声:${Speech.enabled ? 'ON' : 'OFF'}</span>`;
+      bv.classList.toggle('is-on', Speech.enabled);
+
+      const bb = document.getElementById('btnToggleBgm');
+      bb.innerHTML = `${PX_ICON.music}<span>BGM:${ChipAudio.bgmEnabled ? 'ON' : 'OFF'}</span>`;
+      bb.classList.toggle('is-on', ChipAudio.bgmEnabled);
+
+      document.getElementById('btnOpenRewards').innerHTML = `${PX_ICON.trophy}<span>実績</span>`;
+      document.getElementById('btnOpenVocab').innerHTML = `${PX_ICON.book}<span>単語帳</span>`;
+    },
+
+    showToast(text) {
+      const el = document.getElementById('toastBanner');
+      el.innerHTML = `${PX_ICON.star}<span>${text}</span>`;
+      el.classList.add('show');
+      clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    },
+
+    showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    },
+
+    /* ---------------- ホーム画面描画 ---------------- */
+    renderHome() {
+      // プレイヤーHUD
+      const nextExp = State.expForNext(State.level);
+      document.getElementById('hudLevel').textContent = `LV.${State.level}`;
+      document.getElementById('hudRankTitle').textContent = State.getRankTitle();
+      document.getElementById('hudExpFill').style.width = `${Math.min(100, (State.exp / nextExp) * 100)}%`;
+      document.getElementById('hudExpText').textContent = `${State.exp}/${nextExp}`;
+      document.getElementById('hudCoins').textContent = State.coins;
+      document.getElementById('hudTodayWords').textContent = State.todayWords;
+
+      // デイリーミッション
+      const ms = document.getElementById('missionStrip');
+      ms.innerHTML = '';
+      State.missions.forEach(m => {
+        const div = document.createElement('div');
+        div.className = `mission-card${m.done ? ' done' : ''}`;
+        const right = m.done
+          ? `${PX_ICON.check} CLEAR`
+          : `<span class="mission-reward">+${m.reward}C</span>`;
+        div.innerHTML = `<span>${m.label} (${Math.min(m.prog, m.goal)}/${m.goal})</span>${right}`;
+        ms.appendChild(div);
+      });
+
+      // 全300語集計
+      let ok = 0, mid = 0, weak = 0;
+      WORDS.forEach(w => {
+        const st = State.getStatus(w.id);
+        if (st === 3) ok++;
+        else if (st === 2) mid++;
+        else if (st === 1) weak++;
+      });
+      const total = WORDS.length;
+      document.getElementById('cntOk').textContent = ok;
+      document.getElementById('cntMid').textContent = mid;
+      document.getElementById('cntWeak').textContent = weak;
+      document.getElementById('barOk').style.width = `${(ok / total) * 100}%`;
+      document.getElementById('barMid').style.width = `${(mid / total) * 100}%`;
+      document.getElementById('barWeak').style.width = `${(weak / total) * 100}%`;
+
+      const weakTotal = weak + mid;
+      const btnWeak = document.getElementById('btnWeakDrill');
+      btnWeak.disabled = weakTotal === 0;
+      document.getElementById('weakSubText').textContent = `対象 ${weakTotal}語`;
+
+      // カテゴリ別ユニット一覧
+      const grid = document.getElementById('unitGrid');
+      grid.innerHTML = '';
+      UNIT_DEFS.filter(u => u.cat === this.activeCat).forEach(u => {
+        const uWords = WORDS.filter(w => w.unit === u.id);
+        const uOk = uWords.filter(w => State.getStatus(w.id) === 3).length;
+        const uWeak = uWords.filter(w => State.getStatus(w.id) === 1).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'unit-card';
+        btn.innerHTML = `
+          <div class="unit-card-top">
+            <span class="unit-code px-font">UNIT ${String(u.id).padStart(2, '0')}</span>
+            ${uWeak > 0 ? `<span class="c-weak">苦手${uWeak}</span>` : (uOk === uWords.length ? `<span class="c-ok">COMPLETE</span>` : '')}
+          </div>
+          <div class="unit-name">${u.title}</div>
+          <div class="unit-foot">
+            <span>習得 ${uOk}/${uWords.length}</span>
+            <span style="color:var(--accent-gold);">START &gt;</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => this.startSession({ type: 'unit', unitId: u.id }));
+        grid.appendChild(btn);
+      });
+    },
+
+    /* ---------------- セッション開始 ---------------- */
+    startSession(config) {
+      ChipAudio.init();
+      this.lastLaunch = config;
+
+      let pool = [];
+      let unitTag = 'QUEST';
+
+      if (config.type === 'quick') {
+        // 苦手 -> あやふや -> 未学習 -> 習得済 の優先度で5語ピックアップ
+        const prio = { 1: 0, 2: 1, 0: 2, 3: 3 };
+        pool = this.shuffle(WORDS).sort((a, b) => prio[State.getStatus(a.id)] - prio[State.getStatus(b.id)]).slice(0, 5);
+        unitTag = "TODAY'S 5";
+      } else if (config.type === 'unit') {
+        const prio = { 1: 0, 2: 1, 0: 2, 3: 3 };
+        pool = this.shuffle(WORDS.filter(w => w.unit === config.unitId))
+          .sort((a, b) => prio[State.getStatus(a.id)] - prio[State.getStatus(b.id)])
+          .slice(0, this.sessionSize);
+        unitTag = `UNIT ${String(config.unitId).padStart(2, '0')}`;
+      } else if (config.type === 'weak') {
+        const w1 = this.shuffle(WORDS.filter(w => State.getStatus(w.id) === 1));
+        const w2 = this.shuffle(WORDS.filter(w => State.getStatus(w.id) === 2));
+        pool = [...w1, ...w2].slice(0, this.sessionSize);
+        unitTag = '苦手特訓';
+      } else if (config.type === 'custom') {
+        pool = this.shuffle(WORDS.filter(w => config.ids.includes(w.id)));
+        unitTag = 'リベンジ';
+      }
+
+      if (pool.length === 0) return;
+
+      this.queue = pool;
+      this.qIndex = 0;
+      this.combo = 0;
+      this.sessionExp = 0;
+      this.sessionCoins = 0;
+      this.results = [];
+
+      const modeLabel = { show: 'スペル表示', mask: '虫食い', blank: '例文穴埋め' };
+      document.getElementById('playUnitTag').textContent = unitTag;
+      document.getElementById('playModeTag').textContent = modeLabel[this.mode];
+
+      this.showScreen('screenPlay');
+      ChipAudio.setUrgency(1.0);
+      ChipAudio.startBgm();
+      this.loadQuestion();
+    },
+
+    shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    },
+
+    /* ---------------- 問題読み込み ---------------- */
+    loadQuestion() {
+      this.stopTimers();
+      Speech.stop();
+
+      const item = this.queue[this.qIndex];
+      this.charIndex = 0;
+      this.inFeedback = false;
+      this.curMiss = 0;
+      this.curHint = 0;
+      this.firstKeyPerf = 0;
+
+      const perChar = this.mode === 'show' ? 700 : (this.mode === 'mask' ? 920 : 1150);
+      this.limitMs = Math.max(7000, Math.min(16500, 3200 + item.word.length * perChar));
+
+      this.maskSet = new Set();
+      if (this.mode === 'mask') {
+        for (let i = 1; i < item.word.length; i++) {
+          if (i % 2 === 1 || /[aeiou]/i.test(item.word[i])) {
+            this.maskSet.add(i);
+          }
+        }
+      }
+
+      document.getElementById('playProgTag').textContent = `${this.qIndex + 1}/${this.queue.length}`;
+      this.updateComboTag();
+      document.getElementById('qPos').textContent = item.pos;
+      document.getElementById('qMeaning').textContent = item.meaning;
+
+      const pill = document.getElementById('qStatusPill');
+      const st = State.getStatus(item.id);
+      if (st === 1) {
+        pill.style.display = 'inline-block';
+        pill.className = 'lv-pill c-weak';
+        pill.textContent = '苦手';
+      } else if (st === 2) {
+        pill.style.display = 'inline-block';
+        pill.className = 'lv-pill c-mid';
+        pill.textContent = 'あやふや';
+      } else {
+        pill.style.display = 'none';
+      }
+
+      const ctxEl = document.getElementById('qContext');
+      if (this.mode === 'blank') {
+        const reg = new RegExp(item.word, 'i');
+        const blanked = reg.test(item.colloc) ? item.colloc.replace(reg, '_____') : `_____ (${item.colloc})`;
+        ctxEl.textContent = `${blanked} / ${item.collocJa}`;
+      } else {
+        ctxEl.textContent = '';
+      }
+
+      document.getElementById('fbBox').classList.remove('visible', 'is-timeout');
+      document.getElementById('qBoard').classList.remove('hit-border', 'miss-shake');
+
+      const input = document.getElementById('typingInput');
+      input.value = '';
+      input.focus();
+
+      this.renderSpell();
+      ChipAudio.setUrgency(1.0);
+      this.qStartPerf = performance.now();
+      this.runTimer();
+    },
+
+    renderSpell() {
+      const word = this.queue[this.qIndex].word;
+      let html = '';
+      for (let i = 0; i < word.length; i++) {
+        const ch = word[i];
+        if (i < this.charIndex) {
+          html += `<span class="ch-ok">${ch}</span>`;
+        } else {
+          const hide = (this.mode === 'blank') || (this.mode === 'mask' && this.maskSet.has(i));
+          const disp = hide ? '_' : ch;
+          if (i === this.charIndex) {
+            html += `<span class="ch-now">${disp}</span>`;
+          } else {
+            html += `<span class="${hide ? 'ch-hide' : 'ch-todo'}">${disp}</span>`;
+          }
+        }
+      }
+      document.getElementById('spellBox').innerHTML = html;
+    },
+
+    updateComboTag() {
+      const el = document.getElementById('playComboTag');
+      if (this.combo >= 5) {
+        el.style.display = 'inline-block';
+        el.className = 'tag-chip tag-fever px-font';
+        el.textContent = `FEVER ${this.combo}`;
+      } else if (this.combo >= 2) {
+        el.style.display = 'inline-block';
+        el.className = 'tag-chip tag-combo px-font';
+        el.textContent = `${this.combo} COMBO`;
+      } else {
+        el.style.display = 'none';
+      }
+    },
+
+    spawnParticles(count = 6) {
+      const board = document.getElementById('qBoard');
+      const colors = ['var(--accent-primary)', 'var(--accent-gold)', 'var(--accent-green)', 'var(--accent-pink)'];
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'px-particle';
+        p.style.background = colors[i % colors.length];
+        p.style.left = `${45 + (Math.random() * 20 - 10)}%`;
+        p.style.top = '45%';
+        p.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 140)}px`);
+        p.style.setProperty('--dy', `${Math.round((Math.random() - 0.7) * 90)}px`);
+        board.appendChild(p);
+        setTimeout(() => p.remove(), 420);
+      }
+    },
+
+    /* ---------------- タイムゲージ ---------------- */
+    runTimer() {
+      const tick = () => {
+        if (this.inFeedback) return;
+        const elapsed = performance.now() - this.qStartPerf;
+        const remain = Math.max(0, this.limitMs - elapsed);
+        const ratio = remain / this.limitMs;
+
+        document.getElementById('timerFill').style.width = `${ratio * 100}%`;
+        const secEl = document.getElementById('timerSecText');
+        const lblEl = document.getElementById('timerLabelText');
+        const trk = document.getElementById('timerTrack');
+        secEl.textContent = `${(remain / 1000).toFixed(1)}s`;
+
+        trk.classList.remove('warn', 'danger');
+        if (ratio <= 0.25) {
+          trk.classList.add('danger');
+          secEl.style.color = 'var(--accent-red)';
+          lblEl.textContent = 'HURRY UP!!';
+          lblEl.style.color = 'var(--accent-red)';
+        } else if (ratio <= 0.5) {
+          trk.classList.add('warn');
+          secEl.style.color = 'var(--accent-gold)';
+          lblEl.textContent = 'SPEED UP!';
+          lblEl.style.color = 'var(--accent-gold)';
+        } else {
+          secEl.style.color = 'var(--accent-green)';
+          lblEl.textContent = 'TIME GAUGE';
+          lblEl.style.color = 'var(--text-muted)';
+        }
+
+        ChipAudio.setUrgency(ratio);
+
+        if (remain <= 0) {
+          this.finishQuestion(true);
+          return;
+        }
+        this.rafId = requestAnimationFrame(tick);
+      };
+      this.rafId = requestAnimationFrame(tick);
+    },
+
+    stopTimers() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      if (this.autoRafId) {
+        cancelAnimationFrame(this.autoRafId);
+        this.autoRafId = null;
+      }
+    },
+
+    /* ---------------- かなブロック＆打鍵処理 ---------------- */
+    showKanaWarn() {
+      const el = document.getElementById('kanaWarn');
+      el.classList.add('show');
+      clearTimeout(this.kanaTimer);
+      this.kanaTimer = setTimeout(() => el.classList.remove('show'), 1400);
+    },
+
+    syncInput() {
+      const item = this.queue[this.qIndex];
+      if (!item) return;
+      document.getElementById('typingInput').value = item.word.slice(0, this.charIndex);
+    },
+
+    handleChar(ch) {
+      if (this.inFeedback) return;
+      const item = this.queue[this.qIndex];
+      if (!item) return;
+
+      const expected = item.word[this.charIndex].toLowerCase();
+      if (ch.toLowerCase() === expected) {
+        if (this.charIndex === 0 && this.firstKeyPerf === 0) {
+          this.firstKeyPerf = performance.now();
+        }
+        const isFever = this.combo >= 5;
+        ChipAudio.playHit(this.charIndex, isFever);
+        this.charIndex++;
+        this.syncInput();
+        this.renderSpell();
+
+        const b = document.getElementById('qBoard');
+        b.classList.remove('hit-border');
+        void b.offsetWidth;
+        b.classList.add('hit-border');
+        if (isFever) this.spawnParticles(4);
+
+        if (this.charIndex >= item.word.length) {
+          this.finishQuestion(false);
+        }
+      } else {
+        this.curMiss++;
+        this.combo = 0;
+        this.updateComboTag();
+        ChipAudio.playMiss();
+        this.syncInput();
+
+        const b = document.getElementById('qBoard');
+        b.classList.remove('miss-shake');
+        void b.offsetWidth;
+        b.classList.add('miss-shake');
+      }
+    },
+
+    useHint() {
+      if (this.inFeedback) return;
+      const item = this.queue[this.qIndex];
+      if (!item) return;
+      this.curHint++;
+      if (this.charIndex === 0 && this.firstKeyPerf === 0) {
+        this.firstKeyPerf = performance.now();
+      }
+      ChipAudio.playHit(this.charIndex, false);
+      this.charIndex++;
+      this.syncInput();
+      this.renderSpell();
+      if (this.charIndex >= item.word.length) {
+        this.finishQuestion(false);
+      }
+      document.getElementById('typingInput').focus();
+    },
+
+    /* ---------------- 単語クリア／時間切れ ---------------- */
+    finishQuestion(isTimeout) {
+      this.stopTimers();
+      this.inFeedback = true;
+      ChipAudio.setUrgency(1.0);
+
+      const item = this.queue[this.qIndex];
+      const latMs = this.firstKeyPerf > 0
+        ? Math.round(this.firstKeyPerf - this.qStartPerf)
+        : Math.round(this.limitMs);
+
+      // 習熟度自動仕分け（1:苦手, 2:あやふや, 3:習得済）
+      let st = 3;
+      if (isTimeout || this.curHint >= 2 || this.curMiss >= 3) st = 1;
+      else if (this.curHint === 1 || this.curMiss >= 1 || latMs >= 2600) st = 2;
+      State.setStatus(item.id, st);
+
+      let gainedExp = 0;
+      let gainedCoin = 0;
+      let leveledUp = false;
+
+      if (isTimeout) {
+        this.combo = 0;
+        ChipAudio.playTimeout();
+      } else {
+        this.combo++;
+        State.todayWords++;
+        State.bestCombo = Math.max(State.bestCombo, this.combo);
+
+        const feverMul = this.combo >= 5 ? 1.5 : 1.0;
+        const modeBonus = this.mode === 'blank' ? 1.4 : (this.mode === 'mask' ? 1.2 : 1.0);
+        gainedExp = Math.round(18 * feverMul * modeBonus);
+        gainedCoin = Math.round((st === 3 ? 6 : 3) * feverMul);
+
+        this.sessionExp += gainedExp;
+        this.sessionCoins += gainedCoin;
+        leveledUp = State.addExpAndCoins(gainedExp, gainedCoin);
+
+        this.spawnParticles(10);
+        if (leveledUp) {
+          ChipAudio.playLevelUp();
+          this.showToast(`LEVEL UP! LV.${State.level} ${State.getRankTitle()}`);
+        } else {
+          ChipAudio.playClear();
+        }
+
+        // ミッション＆コンボ実績チェック
+        const doneMissions = State.checkMissions(this.combo);
+        if (doneMissions.length > 0 && !leveledUp) {
+          this.showToast(`MISSION CLEAR! +${doneMissions[0].reward} COIN`);
+        }
+        if (this.combo >= 5) {
+          const b = State.unlockBadge('combo5');
+          if (b) this.showToast(`MEDAL GET: ${b.name}`);
+        }
+        if (this.combo >= 10) {
+          const b = State.unlockBadge('combo10');
+          if (b) this.showToast(`MEDAL GET: ${b.name}`);
+        }
+      }
+
+      this.updateComboTag();
+      this.results.push({ item, isTimeout, latMs, miss: this.curMiss, hint: this.curHint, status: st });
+
+      // スペル全開示
+      this.charIndex = item.word.length;
+      this.renderSpell();
+      this.syncInput();
+
+      // フィードバック表示
+      const fb = document.getElementById('fbBox');
+      fb.classList.add('visible');
+      fb.classList.toggle('is-timeout', isTimeout);
+      document.getElementById('fbTitle').textContent = isTimeout
+        ? `TIME UP: ${item.word}`
+        : `CLEAR! ${item.word}`;
+      document.getElementById('fbReward').textContent = isTimeout
+        ? '苦手リストへ登録'
+        : `+${gainedExp} EXP / +${gainedCoin} COIN`;
+
+      // ★語源は「データがある単語のみ」チップ＋コアイメージを表示。無い単語は非表示！
+      const etymSec = document.getElementById('etymSection');
+      if (item.etymParts && item.etymParts.length > 0) {
+        etymSec.style.display = 'block';
+        const chipsHtml = item.etymParts
+          .map(p => `<span class="etym-chip">${p}</span>`)
+          .join(`<span class="etym-plus">+</span>`);
+        document.getElementById('etymChips').innerHTML = `${chipsHtml}<span class="etym-plus">=</span><span style="color:var(--accent-green); font-size:0.78rem;">${item.meaning}</span>`;
+        document.getElementById('etymNote').textContent = item.etymNote;
+      } else {
+        etymSec.style.display = 'none';
+      }
+
+      document.getElementById('fbColloc').textContent = `EX: ${item.colloc} (${item.collocJa})`;
+
+      // 自動進行バー準備
+      this.autoPaused = false;
+      this.autoElapsedMs = 0;
+      document.getElementById('btnPauseAuto').textContent = 'STOP';
+      document.getElementById('autoFill').style.width = '0%';
+
+      // 語源がある単語は少し長めに読めるよう自動調整
+      const hasEtym = item.etymParts && item.etymParts.length > 0;
+      this.autoDurationMs = Speech.enabled ? (hasEtym ? 2400 : 1600) : (hasEtym ? 3000 : 2100);
+
+      Speech.speakEnThenJa(item.word, item.meaning, () => {
+        if (!this.inFeedback) return;
+        this.startAutoBar();
+      });
+
+      document.getElementById('typingInput').focus();
+    },
+
+    startAutoBar() {
+      if (this.autoRafId) cancelAnimationFrame(this.autoRafId);
+      this.autoStartPerf = performance.now() - this.autoElapsedMs;
+      const tick = () => {
+        if (!this.inFeedback || this.autoPaused) return;
+        this.autoElapsedMs = performance.now() - this.autoStartPerf;
+        const pct = Math.min(100, (this.autoElapsedMs / this.autoDurationMs) * 100);
+        document.getElementById('autoFill').style.width = `${pct}%`;
+        if (this.autoElapsedMs >= this.autoDurationMs) {
+          this.goNext();
+          return;
+        }
+        this.autoRafId = requestAnimationFrame(tick);
+      };
+      this.autoRafId = requestAnimationFrame(tick);
+    },
+
+    toggleAutoPause() {
+      if (!this.inFeedback) return;
+      this.autoPaused = !this.autoPaused;
+      const btn = document.getElementById('btnPauseAuto');
+      if (this.autoPaused) {
+        btn.textContent = 'RESUME';
+        if (this.autoRafId) cancelAnimationFrame(this.autoRafId);
+      } else {
+        btn.textContent = 'STOP';
+        this.startAutoBar();
+      }
+      document.getElementById('typingInput').focus();
+    },
+
+    goNext() {
+      this.stopTimers();
+      Speech.stop();
+      this.qIndex++;
+      if (this.qIndex < this.queue.length) {
+        this.loadQuestion();
+      } else {
+        this.showResult();
+      }
+    },
+
+    /* ---------------- リザルト画面 ---------------- */
+    showResult() {
+      this.stopTimers();
+      ChipAudio.stopBgm();
+      Speech.stop();
+
+      State.setsCleared++;
+      State.unlockBadge('first_clear');
+      if (this.lastLaunch && this.lastLaunch.type === 'weak') {
+        State.weakDrillsCleared++;
+        State.unlockBadge('weak_buster');
+      }
+
+      const perfect = this.results.every(r => !r.isTimeout && r.miss === 0 && r.hint === 0);
+      if (perfect && this.results.length >= 5) {
+        State.unlockBadge('perfect_set');
+      }
+
+      const okTotalAll = WORDS.filter(w => State.getStatus(w.id) === 3).length;
+      if (okTotalAll >= 20) State.unlockBadge('words20');
+
+      const okCount = this.results.filter(r => r.status === 3).length;
+      const ratio = okCount / Math.max(1, this.results.length);
+      let rank = 'RANK C';
+      if (perfect) rank = 'RANK S+';
+      else if (ratio >= 0.9) rank = 'RANK S';
+      else if (ratio >= 0.7) rank = 'RANK A';
+      else if (ratio >= 0.5) rank = 'RANK B';
+
+      document.getElementById('resRank').textContent = `${rank} (${okCount}/${this.results.length})`;
+      document.getElementById('resGains').innerHTML =
+        `<span>+${this.sessionExp} EXP</span><span style="color:var(--accent-gold);">+${this.sessionCoins} COIN</span>`;
+
+      const tbody = document.getElementById('resTableBody');
+      tbody.innerHTML = '';
+      const missedIds = [];
+
+      this.results.forEach(r => {
+        if (r.status !== 3) missedIds.push(r.item.id);
+        const stText = r.status === 3
+          ? '<span class="c-ok">習得済</span>'
+          : (r.status === 2 ? '<span class="c-mid">あやふや</span>' : '<span class="c-weak">苦手</span>');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <div style="font-family:'Press Start 2P',monospace; font-size:0.72rem; margin-bottom:2px;">${r.item.word}</div>
+            <div style="color:var(--text-muted); font-size:0.74rem;">${r.item.meaning}</div>
+          </td>
+          <td>${r.isTimeout ? 'TIME UP' : (r.latMs / 1000).toFixed(2) + 's'}</td>
+          <td>${r.miss}${r.hint > 0 ? ` (+H${r.hint})` : ''}</td>
+          <td>${stText}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const btnMissed = document.getElementById('btnRetryMissed');
+      if (missedIds.length > 0) {
+        btnMissed.style.display = 'inline-flex';
+        btnMissed.textContent = `苦手・あやふや再挑戦 (${missedIds.length}語)`;
+        btnMissed.onclick = () => this.startSession({ type: 'custom', ids: missedIds });
+      } else {
+        btnMissed.style.display = 'none';
+      }
+
+      this.showScreen('screenResult');
+    },
+
+    /* ---------------- 実績＆テーマショップ画面 ---------------- */
+    renderRewards() {
+      document.getElementById('shopCoins').textContent = State.coins;
+      const sg = document.getElementById('shopGrid');
+      sg.innerHTML = '';
+      THEMES.forEach(t => {
+        const owned = State.unlockedThemes.has(t.id);
+        const active = State.activeTheme === t.id;
+        const card = document.createElement('div');
+        card.className = 'px-box shop-card';
+        card.innerHTML = `
+          <div>
+            <div class="px-font" style="font-size:0.68rem; color:var(--accent-gold); margin-bottom:4px;">${t.name}</div>
+            <div style="font-size:0.74rem; color:var(--text-muted);">${t.desc}</div>
+          </div>
+          <button class="px-btn ${active ? 'is-green' : (owned ? 'is-on' : 'is-gold')}" type="button" style="width:100%; font-size:0.74rem;">
+            ${active ? '使用中' : (owned ? 'テーマ適用' : `${t.cost} COINで解放`)}
+          </button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          if (owned) {
+            State.activeTheme = t.id;
+            document.body.setAttribute('data-theme', t.id);
+            ChipAudio.playClear();
+            this.renderRewards();
+          } else if (State.coins >= t.cost) {
+            State.coins -= t.cost;
+            State.unlockedThemes.add(t.id);
+            State.activeTheme = t.id;
+            document.body.setAttribute('data-theme', t.id);
+            ChipAudio.playLevelUp();
+            this.showToast(`THEME UNLOCKED: ${t.name}`);
+            this.renderRewards();
+          } else {
+            ChipAudio.playMiss();
+            this.showToast(`あと ${t.cost - State.coins} COIN 足りません`);
+          }
+        });
+        sg.appendChild(card);
+      });
+
+      const bg = document.getElementById('badgeGrid');
+      bg.innerHTML = '';
+      BADGES.forEach(b => {
+        const unlocked = State.unlockedBadges.has(b.id);
+        const card = document.createElement('div');
+        card.className = `px-box badge-card${unlocked ? ' unlocked' : ''}`;
+        card.innerHTML = `
+          <div style="color:${unlocked ? 'var(--accent-gold)' : 'var(--text-muted)'};">${PX_ICON.trophy}</div>
+          <div>
+            <div style="font-size:0.82rem; color:${unlocked ? 'var(--accent-gold)' : 'var(--text-main)'};">${b.name}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">${b.desc}</div>
+          </div>
+        `;
+        bg.appendChild(card);
+      });
+    },
+
+    /* ---------------- 300語 単語帳画面 ---------------- */
+    renderVocab() {
+      const q = (document.getElementById('vocabSearch').value || '').trim().toLowerCase();
+      const box = document.getElementById('vocabList');
+      box.innerHTML = '';
+
+      const filtered = WORDS.filter(w => {
+        const st = State.getStatus(w.id);
+        if (this.vocabFilter === 'weak' && st !== 1) return false;
+        if (this.vocabFilter === 'mid' && st !== 2) return false;
+        if (this.vocabFilter === 'ok' && st !== 3) return false;
+        if (q && !w.word.toLowerCase().includes(q) && !w.meaning.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = '<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:0.82rem;">該当する単語がありません</div>';
+        return;
+      }
+
+      const labels = { 0: '未学習', 1: '苦手', 2: 'あやふや', 3: '習得済' };
+      const clsMap = { 0: '', 1: 'c-weak', 2: 'c-mid', 3: 'c-ok' };
+
+      filtered.forEach(w => {
+        const st = State.getStatus(w.id);
+        const row = document.createElement('div');
+        row.className = 'vocab-item';
+        const etymPreview = w.etymParts.length > 0 ? ` / ${w.etymParts.join('+')}` : '';
+        row.innerHTML = `
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:0.86rem;">
+              <span class="px-font" style="font-size:0.72rem; color:var(--accent-primary);">${w.word}</span>
+              <span style="font-size:0.7rem; color:var(--text-muted);"> [${w.pos}]</span>
+            </div>
+            <div style="font-size:0.74rem; color:var(--text-muted);">${w.meaning}${etymPreview}</div>
+          </div>
+          <button class="px-btn" type="button" data-spk="${w.word}" style="padding:4px 6px;">${PX_ICON.speakerOn}</button>
+          <button class="px-btn ${clsMap[st]}" type="button" data-st="${w.id}" style="padding:4px 7px; font-size:0.72rem; min-width:68px;">${labels[st]}</button>
+        `;
+        row.querySelector('[data-spk]').addEventListener('click', () => Speech.speakEnOnly(w.word));
+        row.querySelector('[data-st]').addEventListener('click', (e) => {
+          const next = (State.getStatus(w.id) + 1) % 4;
+          State.setStatus(w.id, next);
+          e.currentTarget.textContent = labels[next];
+          e.currentTarget.className = `px-btn ${clsMap[next]}`;
+        });
+        box.appendChild(row);
+      });
+    },
+
+    /* ---------------- イベント登録 ---------------- */
+    bindEvents() {
+      // ヘッダー操作
+      document.getElementById('btnToggleVoice').addEventListener('click', () => {
+        Speech.enabled = !Speech.enabled;
+        if (!Speech.enabled) Speech.stop();
+        this.updateHeaderButtons();
+      });
+
+      document.getElementById('btnToggleBgm').addEventListener('click', () => {
+        ChipAudio.bgmEnabled = !ChipAudio.bgmEnabled;
+        if (!ChipAudio.bgmEnabled) {
+          ChipAudio.stopBgm();
+        } else if (document.getElementById('screenPlay').classList.contains('active')) {
+          ChipAudio.startBgm();
+        }
+        this.updateHeaderButtons();
+      });
+
+      document.getElementById('btnOpenRewards').addEventListener('click', () => {
+        this.stopTimers();
+        ChipAudio.stopBgm();
+        Speech.stop();
+        this.renderRewards();
+        this.showScreen('screenRewards');
+      });
+
+      document.getElementById('btnCloseRewards').addEventListener('click', () => {
+        this.renderHome();
+        this.showScreen('screenHome');
+      });
+
+      document.getElementById('btnOpenVocab').addEventListener('click', () => {
+        this.stopTimers();
+        ChipAudio.stopBgm();
+        Speech.stop();
+        this.renderVocab();
+        this.showScreen('screenVocab');
+      });
+
+      document.getElementById('btnCloseVocab').addEventListener('click', () => {
+        this.renderHome();
+        this.showScreen('screenHome');
+      });
+
+      // 単語帳フィルタ＆検索
+      document.querySelectorAll('#vocabFilterTabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#vocabFilterTabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.vocabFilter = btn.dataset.filter;
+          this.renderVocab();
+        });
+      });
+      document.getElementById('vocabSearch').addEventListener('input', () => this.renderVocab());
+
+      // ホーム設定タブ
+      document.querySelectorAll('#modeTabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#modeTabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.mode = btn.dataset.mode;
+        });
+      });
+
+      document.querySelectorAll('#sizeTabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#sizeTabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.sessionSize = Number(btn.dataset.size);
+        });
+      });
+
+      document.querySelectorAll('#catTabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#catTabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.activeCat = btn.dataset.cat;
+          this.renderHome();
+        });
+      });
+
+      // メインスタートボタン
+      document.getElementById('btnQuickQuest').addEventListener('click', () => {
+        this.startSession({ type: 'quick' });
+      });
+      document.getElementById('btnWeakDrill').addEventListener('click', () => {
+        this.startSession({ type: 'weak' });
+      });
+
+      // 音テスト
+      document.getElementById('btnSoundTest').addEventListener('click', () => {
+        ChipAudio.init();
+        ChipAudio.playLevelUp();
+        Speech.speakEnThenJa('achieve', '達成する', null);
+      });
+
+      // 2段階インライン確認リセット（confirm()不使用）
+      const resetBtn = document.getElementById('btnResetSession');
+      resetBtn.addEventListener('click', () => {
+        if (!this.resetConfirmArmed) {
+          this.resetConfirmArmed = true;
+          resetBtn.textContent = 'もう一度押すとリセット';
+          resetBtn.classList.add('is-red');
+          clearTimeout(this.resetArmTimer);
+          this.resetArmTimer = setTimeout(() => {
+            this.resetConfirmArmed = false;
+            resetBtn.textContent = '記録リセット';
+            resetBtn.classList.remove('is-red');
+          }, 3000);
+        } else {
+          this.resetConfirmArmed = false;
+          clearTimeout(this.resetArmTimer);
+          resetBtn.textContent = '記録リセット';
+          resetBtn.classList.remove('is-red');
+          State.resetAll();
+          this.renderHome();
+          this.showToast('記録をリセットしました');
+        }
+      });
+
+      // プレイ画面ボタン
+      document.getElementById('btnQuitPlay').addEventListener('click', () => {
+        this.stopTimers();
+        ChipAudio.stopBgm();
+        Speech.stop();
+        this.renderHome();
+        this.showScreen('screenHome');
+      });
+
+      document.getElementById('btnHint').addEventListener('click', () => this.useHint());
+      document.getElementById('btnReplay').addEventListener('click', () => {
+        const item = this.queue[this.qIndex];
+        if (item) Speech.speakEnOnly(item.word);
+        document.getElementById('typingInput').focus();
+      });
+      document.getElementById('btnPauseAuto').addEventListener('click', () => this.toggleAutoPause());
+      document.getElementById('btnNextNow').addEventListener('click', () => this.goNext());
+
+      // リザルトボタン
+      document.getElementById('btnRetrySame').addEventListener('click', () => {
+        if (this.lastLaunch) this.startSession(this.lastLaunch);
+      });
+      document.getElementById('btnResultHome').addEventListener('click', () => {
+        this.renderHome();
+        this.showScreen('screenHome');
+      });
+
+      /* ---------------------------------------------------------
+       * かな入力徹底ブロック＆PC/モバイル ハイブリッド打鍵ハンドラ
+       * --------------------------------------------------------- */
+      const inputEl = document.getElementById('typingInput');
+
+      inputEl.addEventListener('compositionstart', () => {
+        if (!document.getElementById('screenPlay').classList.contains('active')) return;
+        this.showKanaWarn();
+      });
+      inputEl.addEventListener('compositionend', () => {
+        if (!document.getElementById('screenPlay').classList.contains('active')) return;
+        this.syncInput();
+      });
+      inputEl.addEventListener('beforeinput', (e) => {
+        if (!document.getElementById('screenPlay').classList.contains('active')) return;
+        if (e.data && /[^a-zA-Z]/.test(e.data)) {
+          e.preventDefault();
+          this.showKanaWarn();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('screenPlay').classList.contains('active')) return;
+
+        if (e.key === 'Control') {
+          e.preventDefault();
+          const item = this.queue[this.qIndex];
+          if (item) Speech.speakEnOnly(item.word);
+          return;
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          this.useHint();
+          return;
+        }
+        if (this.inFeedback) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.goNext();
+          }
+          return;
+        }
+
+        if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+          // 物理キーコード KeyA〜KeyZ を優先して取得（IMEかなオンでも英字打鍵可能）
+          const m = /^Key([A-Z])$/.exec(e.code || '');
+          if (m) {
+            e.preventDefault();
+            this.lastPhysicalKeyPerf = performance.now();
+            this.handleChar(m[1]);
+            this.syncInput();
+            return;
+          }
+          if (e.key === 'Backspace' || e.key === 'Delete') {
+            e.preventDefault();
+            this.syncInput();
+            return;
+          }
+        }
+      });
+
+      inputEl.addEventListener('input', () => {
+        if (!document.getElementById('screenPlay').classList.contains('active')) return;
+        if (this.inFeedback) {
+          this.syncInput();
+          return;
+        }
+        if (performance.now() - this.lastPhysicalKeyPerf < 40) {
+          this.syncInput();
+          return;
+        }
+
+        const item = this.queue[this.qIndex];
+        if (!item) return;
+
+        const prefix = item.word.slice(0, this.charIndex);
+        let val = inputEl.value;
+        if (/[^a-zA-Z]/.test(val)) {
+          this.showKanaWarn();
+          val = val.replace(/[^a-zA-Z]/g, '');
+        }
+        if (val.length > prefix.length) {
+          const added = val.slice(prefix.length);
+          for (let i = 0; i < added.length; i++) {
+            if (!this.inFeedback) this.handleChar(added[i]);
+          }
+        }
+        this.syncInput();
+      });
+
+      document.getElementById('qBoard').addEventListener('click', (e) => {
+        if (!e.target.closest('button')) inputEl.focus();
+      });
+    }
+  };
+
+  window.onload = () => App.init();
+})();
+</script>
+</body>
+</html>
