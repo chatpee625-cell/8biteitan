@@ -27,6 +27,11 @@
       --accent-red: #ff4d5a;
       --accent-pink: #ff66c4;
       --scanline-alpha: 0.08;
+      --px-outline: #000000;
+      --px-brown: #8b5a2b;
+      --px-skin: #f5c8a0;
+      --px-orange: #ff9a2e;
+      --px-dark: #2a3a6a;
     }
 
     [data-theme="gb"] {
@@ -44,6 +49,11 @@
       --accent-red: #f0d060;
       --accent-pink: #c4f060;
       --scanline-alpha: 0.1;
+      --px-outline: #0a290a;
+      --px-brown: #306230;
+      --px-skin: #9bbc0f;
+      --px-orange: #e0f8d0;
+      --px-dark: #1b4d1b;
     }
 
     [data-theme="arcade"] {
@@ -61,6 +71,11 @@
       --accent-red: #ff2a55;
       --accent-pink: #ff4fd8;
       --scanline-alpha: 0.09;
+      --px-outline: #000000;
+      --px-brown: #9b4dca;
+      --px-skin: #ffd1f0;
+      --px-orange: #ff8a00;
+      --px-dark: #3a1670;
     }
 
     * {
@@ -1079,6 +1094,195 @@
       opacity: 1;
       border-color: var(--accent-gold);
     }
+
+    /* =========================================================
+       級セレクト（英検2級 / 3級）＆ ENGLISH LEVEL ランク
+    ========================================================= */
+    .grade-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .grade-switch .tab-btn {
+      padding: 6px 8px;
+      font-size: 0.84rem;
+    }
+
+    .px-sprite {
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .eng-rank {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .eng-rank-icon {
+      flex: 0 0 auto;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-inset);
+      border: 2px solid var(--border-sub);
+    }
+
+    .eng-rank-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .eng-rank-top {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .eng-rank-label {
+      font-size: 0.55rem;
+      color: var(--text-muted);
+    }
+
+    .eng-rank-name {
+      font-size: 0.82rem;
+      color: var(--accent-gold);
+    }
+
+    .eng-rank-ja {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .eng-rank-next {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .eng-rank .pixel-bar-fill {
+      background: var(--accent-gold);
+    }
+
+    .rank-ladder {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .rank-ladder {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .ladder-card {
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .ladder-card.is-current {
+      border-color: var(--accent-gold);
+    }
+
+    .ladder-card.is-locked {
+      opacity: 0.6;
+    }
+
+    .ladder-name {
+      font-size: 0.56rem;
+      line-height: 1.5;
+      color: var(--accent-gold);
+    }
+
+    .ladder-card.is-locked .ladder-name {
+      color: var(--text-muted);
+    }
+
+    .ladder-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* ランクアップ演出 */
+    .rankup-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .rankup-overlay.show {
+      display: flex;
+    }
+
+    .rankup-card {
+      width: 100%;
+      max-width: 320px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      border-color: var(--accent-gold);
+      animation: rankPop 0.4s steps(4);
+    }
+
+    .rankup-head {
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      animation: rankBlink 0.6s steps(2) infinite;
+    }
+
+    .rankup-icon {
+      padding: 6px;
+      background: var(--bg-inset);
+      border: 2px solid var(--border-sub);
+    }
+
+    .rankup-name {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--accent-primary);
+    }
+
+    .rankup-ja {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    @keyframes rankPop {
+      0% { transform: scale(0.3); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes rankBlink {
+      50% { opacity: 0.35; }
+    }
   </style>
 </head>
 <body data-theme="fc">
@@ -1087,11 +1291,22 @@
   <!-- 8bit 通知バナー -->
   <div id="toastBanner" class="toast-banner"></div>
 
+  <!-- ENGLISH LEVEL ランクアップ演出 -->
+  <div id="rankUpOverlay" class="rankup-overlay">
+    <div class="px-box rankup-card">
+      <div class="rankup-head px-font">RANK UP!</div>
+      <div id="rankUpIcon" class="rankup-icon"></div>
+      <div id="rankUpName" class="rankup-name px-font"></div>
+      <div id="rankUpJa" class="rankup-ja"></div>
+      <button id="btnRankUpOk" class="px-btn is-gold" type="button">OK</button>
+    </div>
+  </div>
+
   <!-- コンパクトヘッダー（絵文字ゼロ・ドットSVGアイコン） -->
   <header class="top-header">
     <div class="brand-block">
-      <span class="brand-badge px-font">EIKEN 2</span>
-      <span class="brand-name">8BIT 英単語道場 (300語)</span>
+      <span id="brandBadge" class="brand-badge px-font">EIKEN 2</span>
+      <span id="brandName" class="brand-name">8BIT 英単語道場 (300語)</span>
     </div>
     <div class="header-btns">
       <button id="btnToggleVoice" class="px-btn is-on" type="button"></button>
@@ -1103,6 +1318,12 @@
 
   <!-- ================= 1. ホーム画面 ================= -->
   <section id="screenHome" class="screen active">
+    <!-- 級セレクト（級ごとに記録・進捗を切り替え） -->
+    <div class="grade-switch" id="gradeTabs">
+      <button class="tab-btn active" data-grade="g2" type="button">英検2級</button>
+      <button class="tab-btn" data-grade="g3" type="button">英検3級</button>
+    </div>
+
     <!-- プレイヤーレベル・EXP・コインHUD -->
     <div class="px-box player-hud">
       <div class="hud-left">
@@ -1130,6 +1351,22 @@
       </div>
     </div>
 
+    <!-- ENGLISH LEVEL（習得語数で決まる英語力ランク） -->
+    <button id="engRankBox" class="px-box eng-rank" type="button">
+      <div id="engRankIcon" class="eng-rank-icon"></div>
+      <div class="eng-rank-body">
+        <div class="eng-rank-top">
+          <span class="eng-rank-label px-font">ENGLISH LEVEL</span>
+          <span id="engRankJa" class="eng-rank-ja"></span>
+        </div>
+        <div id="engRankName" class="eng-rank-name px-font">MONKEY</div>
+        <div class="pixel-bar">
+          <div id="engRankFill" class="pixel-bar-fill" style="width:0%"></div>
+        </div>
+        <div id="engRankNext" class="eng-rank-next"></div>
+      </div>
+    </button>
+
     <!-- 起動即1タップのメイン導線 -->
     <div class="primary-actions">
       <button id="btnQuickQuest" class="px-btn is-gold cta-big" type="button">
@@ -1154,7 +1391,7 @@
     <!-- 全300語の習得バー -->
     <div class="px-box mastery-row">
       <div class="mastery-head">
-        <span>合格コア300語 進捗</span>
+        <span id="masteryTitle">合格コア300語 進捗</span>
         <div class="m-counts">
           <span class="c-ok">習得 <strong id="cntOk">0</strong></span>
           <span class="c-mid">あやふや <strong id="cntMid">0</strong></span>
@@ -1315,6 +1552,11 @@
     </div>
 
     <div style="font-size:0.78rem; color:var(--accent-primary); margin-bottom:6px;">
+      ENGLISH LEVEL（<span id="ladderGrade">英検2級</span>の習得語数でランクアップ）
+    </div>
+    <div id="rankLadder" class="rank-ladder"></div>
+
+    <div style="font-size:0.78rem; color:var(--accent-primary); margin-bottom:6px;">
       カラーテーマ（所持コイン: <strong id="shopCoins">0</strong>）
     </div>
     <div id="shopGrid" class="shop-grid"></div>
@@ -1329,7 +1571,7 @@
   <section id="screenVocab" class="screen">
     <div class="sub-topbar">
       <div class="tab-group" id="vocabFilterTabs">
-        <button class="tab-btn active" data-filter="all" type="button">全300語</button>
+        <button id="vocabAllTab" class="tab-btn active" data-filter="all" type="button">全300語</button>
         <button class="tab-btn" data-filter="weak" type="button">苦手</button>
         <button class="tab-btn" data-filter="mid" type="button">あやふや</button>
         <button class="tab-btn" data-filter="ok" type="button">習得済</button>
@@ -1364,11 +1606,202 @@
   };
 
   /* =========================================================
+   * 1-B. ENGLISH LEVEL ランク用 16x16 ドット絵スプライト
+   *      1文字=1ドット。色はテーマ変数に連動（FC/GB/ARCADEで自動配色）
+   *      k:輪郭 w:白 g:金 c:水色 r:赤 p:ピンク e:緑 n:茶 s:肌 o:橙 d:紺
+   * ========================================================= */
+  const PX_SPRITES = {
+    monkey: [
+      '................',
+      '.....kkkkkk.....',
+      '...kknnnnnnkk...',
+      '..knnnnnnnnnnk..',
+      '.kknnnnnnnnnnkk.',
+      'kkknsssnnsssnkkk',
+      'ksnssksssskssnsk',
+      'ksnssksssskssnsk',
+      'kkksssssssssskkk',
+      '.knssssssssssnk.',
+      '.knssskkkksssnk.',
+      '..knsssssssssk..',
+      '...knnssssnnk...',
+      '....kknnnnkk....',
+      '......kkkk......',
+      '................'
+    ],
+    chick: [
+      '................',
+      '......kkkk......',
+      '.....kggggk.....',
+      '....kggggggk....',
+      '...kggggggggk...',
+      '..kggkggggkggk..',
+      '..kggggooggggk..',
+      '.kgpgggoogggpgk.',
+      '.kggggggggggggk.',
+      '.kwgwggwggwggwk.',
+      '.kwwwwwwwwwwwwk.',
+      '.kwwwwwwwwwwwwk.',
+      '..kwwwwwwwwwwk..',
+      '...kkwwwwwwkk...',
+      '.....kkkkkk.....',
+      '................'
+    ],
+    baby: [
+      '........kk......',
+      '.......k........',
+      '....kkkkkkkk....',
+      '...kssssssssk...',
+      '..kssssssssssk..',
+      '.kssssssssssssk.',
+      '.kssskssssksssk.',
+      '.kssskssssksssk.',
+      '.ksppssssssppsk.',
+      '.kssssppppssssk.',
+      '.ksssppwwppsssk.',
+      '..ksssppppsssk..',
+      '...kssssssssk...',
+      '....kksssskk....',
+      '......kkkk......',
+      '................'
+    ],
+    kid: [
+      '................',
+      '.....kkkkkk.....',
+      '....kggggggk....',
+      '...kggggggggk...',
+      '..kkkkkkkkkkkk..',
+      '...kssssssssk...',
+      '...kskssssksk...',
+      '...kpsssssspk...',
+      '....kssppssk....',
+      '..rrkkkkkkkkrr..',
+      '.rrkwrwwwwrwkrr.',
+      '.rrkwrwwwwrwkrr.',
+      '.rrkwrwwwwrwkrr.',
+      '.rrkwwwwwwwwkrr.',
+      '..kkkkkkkkkkkk..',
+      '................'
+    ],
+    traveler: [
+      '................',
+      '......kkkk......',
+      '......k..k......',
+      '..kkkkkkkkkkkk..',
+      '..kgnnnnnnnngk..',
+      '..knnnnnnnnnnk..',
+      '..knccnnnnnnnk..',
+      '..knccnnnnppnk..',
+      '..kddddddddddk..',
+      '..knnnnnnnnnnk..',
+      '..knnnnnnnnnnk..',
+      '..knnnnnnnnnnk..',
+      '..kgnnnnnnnngk..',
+      '..kkkkkkkkkkkk..',
+      '...kk......kk...',
+      '................'
+    ],
+    business: [
+      '................',
+      '.....kkkkkk.....',
+      '....kkkkkkkk....',
+      '....kssssssk....',
+      '....kskssksk....',
+      '....kssssssk....',
+      '....kssppssk....',
+      '.....kkkkkk.....',
+      '...kddwrrwddk...',
+      '..kdddwrrwdddk..',
+      '.kddddwrrwddddk.',
+      '.kddddwrrwddddk.',
+      '.kdddddrrdddddk.',
+      '.kddddddddddddk.',
+      '.kkkkkkkkkkkkkk.',
+      '................'
+    ],
+    near: [
+      '................',
+      '.......kk.......',
+      '.....kkddkk.....',
+      '...kkddddddkk...',
+      '.kkddddddddddkk.',
+      'kddddddggddddddk',
+      '.kkddddddgggggk.',
+      '...kkddddddkkg..',
+      '...kddddddddkg..',
+      '...kddddddddkgg.',
+      '...kddddddddkgg.',
+      '...kddddddddk...',
+      '....kkkkkkkk....',
+      '..kkkkkkkkkkkk..',
+      '..kwwwwrrwwwwk..',
+      '..kkkkkkkkkkkk..'
+    ],
+    native: [
+      '................',
+      '................',
+      '..k....kk....k..',
+      '.kgk..kggk..kgk.',
+      '.kgk..kggk..kgk.',
+      '.kggkkggggkkggk.',
+      '.kggggggggggggk.',
+      '.kgggggrrgggggk.',
+      '.kgcgggrrgggegk.',
+      '.kggggggggggggk.',
+      '.kkkkkkkkkkkkkk.',
+      '.kwwwwwwwwwwwwk.',
+      '.kggggggggggggk.',
+      '.kkkkkkkkkkkkkk.',
+      '................',
+      '................'
+    ]
+  };
+
+  const PX_PAL = {
+    k: 'var(--px-outline)', w: 'var(--text-main)', g: 'var(--accent-gold)',
+    c: 'var(--accent-primary)', r: 'var(--accent-red)', p: 'var(--accent-pink)',
+    e: 'var(--accent-green)', n: 'var(--px-brown)', s: 'var(--px-skin)',
+    o: 'var(--px-orange)', d: 'var(--px-dark)'
+  };
+
+  // 横に同色が続くドットを1つのrectにまとめてSVG化（silhouette=true で未解放シルエット）
+  function spriteSvg(rows, size, silhouette = false) {
+    let rects = '';
+    rows.forEach((row, y) => {
+      let x = 0;
+      while (x < row.length) {
+        const ch = row[x];
+        if (ch === '.') { x++; continue; }
+        let w = 1;
+        while (x + w < row.length && row[x + w] === ch) w++;
+        const fill = silhouette
+          ? (ch === 'k' ? 'var(--bg-inset)' : 'var(--border-sub)')
+          : (PX_PAL[ch] || 'var(--text-main)');
+        rects += `<rect x="${x}" y="${y}" width="${w}" height="1" style="fill:${fill}"/>`;
+        x += w;
+      }
+    });
+    return `<svg class="px-sprite" width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+  }
+
+  // 英語力ランク（お猿さん → ネイティブ）。必要習得率は級ごとに GRADES.rankNeed で定義
+  const ENG_RANKS = [
+    { name: 'MONKEY', ja: 'お猿さん', sprite: PX_SPRITES.monkey },
+    { name: 'CHICK', ja: 'ひよこ', sprite: PX_SPRITES.chick },
+    { name: 'BABY TALKER', ja: '片言の赤ちゃん', sprite: PX_SPRITES.baby },
+    { name: 'SCHOOL KID', ja: '中学生レベル', sprite: PX_SPRITES.kid },
+    { name: 'TRAVELER', ja: '旅行で困らない', sprite: PX_SPRITES.traveler },
+    { name: 'BUSINESS PRO', ja: '仕事で使える', sprite: PX_SPRITES.business },
+    { name: 'NEAR NATIVE', ja: 'ほぼネイティブ', sprite: PX_SPRITES.near },
+    { name: 'NATIVE SPEAKER', ja: 'ネイティブ', sprite: PX_SPRITES.native }
+  ];
+
+  /* =========================================================
    * 2. 英検2級 合格ライン最頻出 300語データベース（30ユニット × 10語）
    *    タプル形式: [word, pos, meaning, colloc, collocJa, etymParts?, etymNote?]
    *    ※ 語源が無理のない重要語にはパーツ＋解説を収録。無いものは空にして表示無し。
    * ========================================================= */
-  const UNIT_DEFS = [
+  const UNIT_DEFS_G2 = [
     // 動詞 110語 (UNIT 1-11)
     { id: 1, cat: 'verb', title: '必須動詞1: 達成・適応・影響' },
     { id: 2, cat: 'verb', title: '必須動詞2: 思考・主張・確認' },
@@ -1405,7 +1838,7 @@
     { id: 30, cat: 'mix', title: 'ひっかけ注意2: 多義語・難関コア' }
   ];
 
-  const RAW_WORDS_BY_UNIT = {
+  const RAW_WORDS_G2 = {
     1: [
       ['achieve', '動', '〜を達成する', 'achieve your goal', '目標を達成する', 'a(〜へ)|chieve(頭・ゴール)', 'ゴールに到達してやり遂げる'],
       ['adapt', '動', '適応する', 'adapt to the climate', '気候に適応する', 'ad(〜へ)|apt(合う)', '環境にぴったり合わせる'],
@@ -1768,25 +2201,465 @@
     ]
   };
 
-  // 全300語をフラット配列に展開
-  const WORDS = [];
-  UNIT_DEFS.forEach(u => {
-    const list = RAW_WORDS_BY_UNIT[u.id] || [];
-    list.forEach((row, idx) => {
-      WORDS.push({
-        id: `u${u.id}_${String(idx + 1).padStart(2, '0')}`,
-        unit: u.id,
-        cat: u.cat,
-        word: row[0],
-        pos: row[1],
-        meaning: row[2],
-        colloc: row[3],
-        collocJa: row[4],
-        etymParts: row[5] ? row[5].split('|') : [],
-        etymNote: row[6] || ''
+  /* =========================================================
+   * 2-B. 英検3級 頻出 300語データベース（30ユニット × 10語）
+   *      2級と同じタプル形式: [word, pos, meaning, colloc, collocJa, etymParts?, etymNote?]
+   * ========================================================= */
+  const UNIT_DEFS_G3 = [
+    // 動詞 110語 (UNIT 1-11)
+    { id: 1, cat: 'verb', title: '基本動詞1: 毎日の生活・行動' },
+    { id: 2, cat: 'verb', title: '基本動詞2: 移動・旅行' },
+    { id: 3, cat: 'verb', title: '基本動詞3: 学校・学習' },
+    { id: 4, cat: 'verb', title: '基本動詞4: 気持ち・考え' },
+    { id: 5, cat: 'verb', title: '基本動詞5: 会話・伝達' },
+    { id: 6, cat: 'verb', title: '基本動詞6: 買い物・お金・仕事' },
+    { id: 7, cat: 'verb', title: '基本動詞7: 始まり・終わり・変化' },
+    { id: 8, cat: 'verb', title: '基本動詞8: 人との関わり' },
+    { id: 9, cat: 'verb', title: '基本動詞9: 家事・料理' },
+    { id: 10, cat: 'verb', title: '基本動詞10: 体・スポーツ' },
+    { id: 11, cat: 'verb', title: '基本動詞11: 作る・使う・見つける' },
+    // 名詞 90語 (UNIT 12-20)
+    { id: 12, cat: 'noun', title: '基本名詞1: 家族・まわりの人' },
+    { id: 13, cat: 'noun', title: '基本名詞2: 学校・勉強' },
+    { id: 14, cat: 'noun', title: '基本名詞3: 町・建物' },
+    { id: 15, cat: 'noun', title: '基本名詞4: 自然・天気' },
+    { id: 16, cat: 'noun', title: '基本名詞5: 食べ物・料理' },
+    { id: 17, cat: 'noun', title: '基本名詞6: 趣味・イベント' },
+    { id: 18, cat: 'noun', title: '基本名詞7: 仕事・職業' },
+    { id: 19, cat: 'noun', title: '基本名詞8: 時間・暦' },
+    { id: 20, cat: 'noun', title: '基本名詞9: 体調・心・考え' },
+    // 形容詞・副詞 80語 (UNIT 21-28)
+    { id: 21, cat: 'adj', title: '形容詞1: 気持ち・感情' },
+    { id: 22, cat: 'adj', title: '形容詞2: ものの様子' },
+    { id: 23, cat: 'adj', title: '形容詞3: 大きさ・形・量' },
+    { id: 24, cat: 'adj', title: '形容詞4: 難しさ・良し悪し' },
+    { id: 25, cat: 'adj', title: '形容詞5: 時間・状態' },
+    { id: 26, cat: 'adj', title: '形容詞6: 人の性格' },
+    { id: 27, cat: 'adj', title: '副詞1: 頻度・程度' },
+    { id: 28, cat: 'adj', title: '副詞2: 時・場所・つなぎ' },
+    // 前置詞・接続詞 20語 (UNIT 29-30)
+    { id: 29, cat: 'mix', title: 'つなぎ語1: 時・場所の前置詞' },
+    { id: 30, cat: 'mix', title: 'つなぎ語2: 接続詞・比べる言葉' }
+  ];
+
+  const RAW_WORDS_G3 = {
+    1: [
+      ['wake', '動', '目を覚ます', 'wake up early', '早く目を覚ます', '', ''],
+      ['brush', '動', '〜をみがく', 'brush my teeth', '歯をみがく', '', ''],
+      ['wash', '動', '〜を洗う', 'wash the dishes', '皿を洗う', '', ''],
+      ['wear', '動', '〜を身につけている', 'wear a school uniform', '制服を着ている', '', ''],
+      ['carry', '動', '〜を運ぶ、持ち歩く', 'carry a heavy bag', '重いかばんを運ぶ', '', ''],
+      ['hurry', '動', '急ぐ', 'hurry to the station', '駅へ急ぐ', '', ''],
+      ['rest', '動', '休む', 'rest at home', '家で休む', '', ''],
+      ['relax', '動', 'くつろぐ', 'relax on the sofa', 'ソファでくつろぐ', '', ''],
+      ['practice', '動', '〜を練習する', 'practice the piano', 'ピアノを練習する', '', ''],
+      ['spend', '動', '（時間・お金を）使う、過ごす', 'spend time with friends', '友達と時間を過ごす', '', '']
+    ],
+    2: [
+      ['travel', '動', '旅行する', 'travel around Japan', '日本中を旅行する', '', ''],
+      ['visit', '動', '〜を訪ねる', 'visit my grandmother', '祖母を訪ねる', '', ''],
+      ['arrive', '動', '到着する', 'arrive at the airport', '空港に到着する', '', ''],
+      ['leave', '動', '〜を出発する、去る', 'leave home at seven', '7時に家を出る', '', ''],
+      ['return', '動', '戻る、〜を返す', 'return the book', '本を返す', 're(元へ)|turn(回る)', 'くるっと回って元の場所へ戻る'],
+      ['reach', '動', '〜に着く、届く', 'reach the top', '頂上に着く', '', ''],
+      ['cross', '動', '〜を渡る、横切る', 'cross the street', '通りを渡る', '', ''],
+      ['drive', '動', '（車を）運転する', 'drive a car', '車を運転する', '', ''],
+      ['fly', '動', '飛ぶ、飛行機で行く', 'fly to Hawaii', '飛行機でハワイへ行く', '', ''],
+      ['stay', '動', '滞在する、とどまる', 'stay at a hotel', 'ホテルに泊まる', '', '']
+    ],
+    3: [
+      ['study', '動', '〜を勉強する', 'study for the test', 'テストに向けて勉強する', '', ''],
+      ['learn', '動', '〜を学ぶ、覚える', 'learn English', '英語を学ぶ', '', ''],
+      ['teach', '動', '〜を教える', 'teach math', '数学を教える', '', ''],
+      ['understand', '動', '〜を理解する', 'understand the question', '質問を理解する', 'under(下に)|stand(立つ)', '物事の下に立って根っこをつかむ'],
+      ['remember', '動', '〜を覚えている、思い出す', 'remember his name', '彼の名前を覚えている', 're(再び)|member(心に留める)', 'もう一度心によみがえらせる'],
+      ['forget', '動', '〜を忘れる', 'forget my homework', '宿題を忘れる', '', ''],
+      ['answer', '動', '〜に答える', 'answer the question', '質問に答える', '', ''],
+      ['borrow', '動', '〜を借りる', 'borrow a pen', 'ペンを借りる', '', 'lend(貸す)と区別'],
+      ['lend', '動', '〜を貸す', 'lend him a dictionary', '彼に辞書を貸す', '', 'borrow(借りる)と区別'],
+      ['repeat', '動', '〜を繰り返す', 'repeat after me', '私の後について繰り返す', 're(再び)|peat(求める)', 'もう一度求めて言い直す']
+    ],
+    4: [
+      ['hope', '動', '〜を望む', 'hope to see you again', 'また会えるといいな', '', ''],
+      ['wish', '動', '〜を願う', 'wish you good luck', 'あなたの幸運を祈る', '', ''],
+      ['believe', '動', '〜を信じる', 'believe the story', 'その話を信じる', '', ''],
+      ['decide', '動', '〜を決める', 'decide to go abroad', '海外へ行くと決める', '', ''],
+      ['worry', '動', '心配する', 'worry about the test', 'テストのことを心配する', '', ''],
+      ['enjoy', '動', '〜を楽しむ', 'enjoy the party', 'パーティーを楽しむ', '', ''],
+      ['agree', '動', '賛成する、同意する', 'agree with you', 'あなたに賛成する', '', ''],
+      ['choose', '動', '〜を選ぶ', 'choose a present', 'プレゼントを選ぶ', '', ''],
+      ['plan', '動', '〜を計画する', 'plan a trip', '旅行を計画する', '', ''],
+      ['expect', '動', '〜を期待する、予想する', 'expect good news', '良い知らせを期待する', 'ex(外を)|spect(見る)', '外をじっと見て待ち望む']
+    ],
+    5: [
+      ['explain', '動', '〜を説明する', 'explain the rules', 'ルールを説明する', 'ex(外へ)|plain(平らな)', '平らに広げて分かりやすくする'],
+      ['introduce', '動', '〜を紹介する', 'introduce myself', '自己紹介する', 'intro(中へ)|duce(導く)', '輪の中へ導き入れる'],
+      ['invite', '動', '〜を招待する', 'invite friends to dinner', '友達を夕食に招く', '', ''],
+      ['call', '動', '〜に電話する、〜を呼ぶ', 'call me later', '後で電話して', '', ''],
+      ['shout', '動', '叫ぶ', 'shout for help', '大声で助けを求める', '', ''],
+      ['whisper', '動', 'ささやく', 'whisper a secret', '秘密をささやく', '', ''],
+      ['ask', '動', '〜をたずねる、頼む', 'ask a question', '質問をする', '', ''],
+      ['reply', '動', '返事をする', 'reply to the email', 'メールに返信する', '', ''],
+      ['describe', '動', '〜を描写する、説明する', 'describe the picture', 'その絵を説明する', 'de(下に)|scribe(書く)', '見たままを書き表す'],
+      ['thank', '動', '〜に感謝する', 'thank you for coming', '来てくれてありがとう', '', '']
+    ],
+    6: [
+      ['buy', '動', '〜を買う', 'buy a new bike', '新しい自転車を買う', '', ''],
+      ['sell', '動', '〜を売る', 'sell old books', '古本を売る', '', ''],
+      ['pay', '動', '（お金を）払う', 'pay by card', 'カードで払う', '', ''],
+      ['order', '動', '〜を注文する', 'order a pizza', 'ピザを注文する', '', ''],
+      ['cost', '動', '（費用が）かかる', 'cost ten dollars', '10ドルかかる', '', ''],
+      ['save', '動', '〜をためる、救う', 'save money', 'お金をためる', '', ''],
+      ['earn', '動', '〜をかせぐ', 'earn money', 'お金をかせぐ', '', ''],
+      ['work', '動', '働く', 'work at a bank', '銀行で働く', '', ''],
+      ['need', '動', '〜を必要とする', 'need some help', '少し助けが必要だ', '', ''],
+      ['own', '動', '〜を所有している', 'own a car', '車を持っている', '', '形容詞では「自分自身の」']
+    ],
+    7: [
+      ['begin', '動', '〜を始める', 'begin the lesson', '授業を始める', '', ''],
+      ['start', '動', '〜を始める、出発する', 'start a new job', '新しい仕事を始める', '', ''],
+      ['finish', '動', '〜を終える', 'finish my homework', '宿題を終える', '', ''],
+      ['stop', '動', '〜をやめる、止まる', 'stop talking', '話すのをやめる', '', ''],
+      ['change', '動', '〜を変える、乗り換える', 'change trains', '電車を乗り換える', '', ''],
+      ['continue', '動', '〜を続ける', 'continue the game', '試合を続ける', '', ''],
+      ['grow', '動', '〜を育てる、成長する', 'grow vegetables', '野菜を育てる', '', ''],
+      ['become', '動', '〜になる', 'become a doctor', '医者になる', '', ''],
+      ['happen', '動', '起こる', 'it can happen to anyone', '誰にでも起こりうる', '', ''],
+      ['improve', '動', '〜を上達させる、改善する', 'improve my English', '英語を上達させる', '', '']
+    ],
+    8: [
+      ['help', '動', '〜を手伝う、助ける', 'help my mother', '母を手伝う', '', ''],
+      ['share', '動', '〜を分け合う、共有する', 'share a room', '部屋を共有する', '', ''],
+      ['meet', '動', '〜に会う', 'meet new people', '新しい人に出会う', '', ''],
+      ['join', '動', '〜に参加する、加わる', 'join the club', 'クラブに入る', '', ''],
+      ['welcome', '動', '〜を歓迎する', 'welcome the guests', '客を歓迎する', '', ''],
+      ['protect', '動', '〜を守る', 'protect the environment', '環境を守る', 'pro(前に)|tect(覆う)', '前に立って覆いかぶさり守る'],
+      ['support', '動', '〜を支える、応援する', 'support the team', 'チームを応援する', 'sup(下から)|port(運ぶ)', '下から持ち上げて支える'],
+      ['trust', '動', '〜を信頼する', 'trust each other', 'お互いを信頼する', '', ''],
+      ['promise', '動', '〜を約束する', 'promise to come back', '戻ってくると約束する', '', ''],
+      ['forgive', '動', '〜を許す', 'please forgive me', 'どうか私を許して', 'for(完全に)|give(与える)', '相手に丸ごと与えて水に流す']
+    ],
+    9: [
+      ['cook', '動', '〜を料理する', 'cook dinner', '夕食を作る', '', ''],
+      ['bake', '動', '（オーブンで）〜を焼く', 'bake a cake', 'ケーキを焼く', '', ''],
+      ['boil', '動', '〜をゆでる、沸かす', 'boil water', 'お湯を沸かす', '', ''],
+      ['cut', '動', '〜を切る', 'cut the bread', 'パンを切る', '', ''],
+      ['mix', '動', '〜を混ぜる', 'mix the eggs and sugar', '卵と砂糖を混ぜる', '', ''],
+      ['clean', '動', '〜をそうじする', 'clean my room', '部屋をそうじする', '', ''],
+      ['prepare', '動', '〜を準備する', 'prepare lunch', '昼食を用意する', 'pre(前もって)|pare(用意する)', '前もって整えておく'],
+      ['fill', '動', '〜を満たす', 'fill the glass with water', 'グラスを水で満たす', '', ''],
+      ['feed', '動', '〜にえさをやる', 'feed the dog', '犬にえさをやる', '', ''],
+      ['fix', '動', '〜を修理する', 'fix the bike', '自転車を修理する', '', '']
+    ],
+    10: [
+      ['run', '動', '走る', 'run in the park', '公園で走る', '', ''],
+      ['jump', '動', '跳ぶ', 'jump high', '高く跳ぶ', '', ''],
+      ['swim', '動', '泳ぐ', 'swim in the sea', '海で泳ぐ', '', ''],
+      ['climb', '動', '〜に登る', 'climb a mountain', '山に登る', '', 'bは発音しない'],
+      ['throw', '動', '〜を投げる', 'throw a ball', 'ボールを投げる', '', ''],
+      ['catch', '動', '〜を捕まえる', 'catch the ball', 'ボールを捕る', '', ''],
+      ['win', '動', '〜に勝つ', 'win the game', '試合に勝つ', '', ''],
+      ['lose', '動', '〜に負ける、失う', 'lose the match', '試合に負ける', '', ''],
+      ['exercise', '動', '運動する', 'exercise every day', '毎日運動する', '', ''],
+      ['breathe', '動', '呼吸する', 'breathe deeply', '深呼吸する', '', '名詞はbreath']
+    ],
+    11: [
+      ['make', '動', '〜を作る', 'make a plan', '計画を立てる', '', ''],
+      ['build', '動', '〜を建てる', 'build a house', '家を建てる', '', ''],
+      ['create', '動', '〜を創り出す', 'create a website', 'ウェブサイトを作る', '', ''],
+      ['use', '動', '〜を使う', 'use a computer', 'コンピューターを使う', '', ''],
+      ['find', '動', '〜を見つける', 'find my key', 'かぎを見つける', '', ''],
+      ['hide', '動', '〜を隠す', 'hide the present', 'プレゼントを隠す', '', ''],
+      ['search', '動', '〜を探す、検索する', 'search the internet', 'インターネットで探す', '', ''],
+      ['collect', '動', '〜を集める', 'collect stamps', '切手を集める', 'col(共に)|lect(集める)', 'ひとところにまとめて集める'],
+      ['draw', '動', '（線で）〜を描く', 'draw a picture', '絵を描く', '', ''],
+      ['invent', '動', '〜を発明する', 'invent a new machine', '新しい機械を発明する', 'in(上に)|vent(来る)', 'アイデアがふっと降りてくる']
+    ],
+    12: [
+      ['parent', '名', '親', 'talk with my parents', '両親と話す', '', ''],
+      ['cousin', '名', 'いとこ', 'play with my cousin', 'いとこと遊ぶ', '', ''],
+      ['uncle', '名', 'おじ', 'my uncle in Osaka', '大阪にいるおじ', '', ''],
+      ['aunt', '名', 'おば', 'stay with my aunt', 'おばの家に泊まる', '', ''],
+      ['neighbor', '名', '近所の人', 'a kind neighbor', '親切な近所の人', '', ''],
+      ['guest', '名', '客', 'a special guest', '特別なお客さん', '', ''],
+      ['member', '名', '一員、メンバー', 'a member of the team', 'チームの一員', '', ''],
+      ['adult', '名', '大人', 'adults and children', '大人と子ども', '', ''],
+      ['husband', '名', '夫', 'her husband', '彼女の夫', '', ''],
+      ['wife', '名', '妻', 'his wife', '彼の妻', '', '']
+    ],
+    13: [
+      ['subject', '名', '教科、話題', 'my favorite subject', '好きな教科', '', ''],
+      ['science', '名', '理科、科学', 'a science teacher', '理科の先生', '', ''],
+      ['history', '名', '歴史', 'Japanese history', '日本の歴史', '', ''],
+      ['homework', '名', '宿題', 'do my homework', '宿題をする', '', ''],
+      ['lesson', '名', '授業、レッスン', 'a piano lesson', 'ピアノのレッスン', '', ''],
+      ['test', '名', 'テスト', 'pass the test', 'テストに合格する', '', ''],
+      ['classmate', '名', 'クラスメート', 'my classmates', '私のクラスメートたち', '', ''],
+      ['library', '名', '図書館', 'study in the library', '図書館で勉強する', '', ''],
+      ['uniform', '名', '制服', 'a new uniform', '新しい制服', 'uni(1つの)|form(形)', 'みんな同じ1つの形の服'],
+      ['dictionary', '名', '辞書', 'use a dictionary', '辞書を使う', 'dict(言う)|ion(こと)', '言葉を集めた本']
+    ],
+    14: [
+      ['station', '名', '駅', 'the nearest station', '最寄りの駅', '', ''],
+      ['hospital', '名', '病院', 'go to the hospital', '病院へ行く', '', ''],
+      ['museum', '名', '博物館、美術館', 'visit a museum', '博物館を訪れる', '', ''],
+      ['restaurant', '名', 'レストラン', 'an Italian restaurant', 'イタリア料理店', '', ''],
+      ['bridge', '名', '橋', 'a long bridge', '長い橋', '', ''],
+      ['building', '名', '建物', 'a tall building', '高い建物', '', ''],
+      ['corner', '名', '角', 'turn at the corner', '角を曲がる', '', ''],
+      ['airport', '名', '空港', 'meet at the airport', '空港で会う', '', ''],
+      ['village', '名', '村', 'a small village', '小さな村', '', ''],
+      ['market', '名', '市場', 'a fish market', '魚市場', '', '']
+    ],
+    15: [
+      ['weather', '名', '天気', 'nice weather', 'いい天気', '', ''],
+      ['rain', '名', '雨', 'heavy rain', '大雨', '', ''],
+      ['snow', '名', '雪', 'a lot of snow', 'たくさんの雪', '', ''],
+      ['sky', '名', '空', 'a blue sky', '青い空', '', ''],
+      ['forest', '名', '森', 'walk in the forest', '森を歩く', '', ''],
+      ['river', '名', '川', 'swim in the river', '川で泳ぐ', '', ''],
+      ['ocean', '名', '大洋、海', 'the Pacific Ocean', '太平洋', '', ''],
+      ['island', '名', '島', 'a small island', '小さな島', '', 'sは発音しない'],
+      ['season', '名', '季節', 'my favorite season', '好きな季節', '', ''],
+      ['nature', '名', '自然', 'protect nature', '自然を守る', '', '']
+    ],
+    16: [
+      ['vegetable', '名', '野菜', 'fresh vegetables', '新鮮な野菜', '', ''],
+      ['fruit', '名', '果物', 'eat fruit every day', '毎日果物を食べる', '', ''],
+      ['meat', '名', '肉', 'meat and fish', '肉と魚', '', ''],
+      ['bread', '名', 'パン', 'a piece of bread', 'パン1切れ', '', ''],
+      ['dessert', '名', 'デザート', 'ice cream for dessert', 'デザートのアイス', '', 'desert(砂漠)と区別'],
+      ['meal', '名', '食事', 'a healthy meal', '健康的な食事', '', ''],
+      ['recipe', '名', 'レシピ', 'a cake recipe', 'ケーキのレシピ', '', ''],
+      ['kitchen', '名', '台所', 'cook in the kitchen', '台所で料理する', '', ''],
+      ['menu', '名', 'メニュー', 'look at the menu', 'メニューを見る', '', ''],
+      ['taste', '名', '味', 'a sweet taste', '甘い味', '', '動詞では「〜の味がする」']
+    ],
+    17: [
+      ['hobby', '名', '趣味', 'my hobby is fishing', '私の趣味は釣りです', '', ''],
+      ['concert', '名', 'コンサート', 'go to a concert', 'コンサートに行く', '', ''],
+      ['festival', '名', '祭り', 'a summer festival', '夏祭り', '', ''],
+      ['contest', '名', 'コンテスト、大会', 'a speech contest', 'スピーチコンテスト', '', ''],
+      ['team', '名', 'チーム', 'a soccer team', 'サッカーチーム', '', ''],
+      ['player', '名', '選手', 'a baseball player', '野球選手', '', ''],
+      ['event', '名', '行事、出来事', 'a school event', '学校行事', '', ''],
+      ['ticket', '名', '切符、チケット', 'buy a ticket', 'チケットを買う', '', ''],
+      ['photo', '名', '写真', 'take a photo', '写真を撮る', '', ''],
+      ['trip', '名', '旅行', 'a school trip', '修学旅行', '', '']
+    ],
+    18: [
+      ['job', '名', '仕事', 'a part-time job', 'アルバイト', '', ''],
+      ['doctor', '名', '医者', 'see a doctor', '医者にみてもらう', '', ''],
+      ['nurse', '名', '看護師', 'work as a nurse', '看護師として働く', '', ''],
+      ['scientist', '名', '科学者', 'become a scientist', '科学者になる', '', ''],
+      ['artist', '名', '芸術家', 'a famous artist', '有名な芸術家', '', ''],
+      ['farmer', '名', '農家の人', 'a rice farmer', '米農家', '', ''],
+      ['pilot', '名', 'パイロット', 'an airline pilot', '旅客機のパイロット', '', ''],
+      ['company', '名', '会社', 'work for a company', '会社に勤める', 'com(共に)|pan(パン)', '一緒にパンを食べる仲間の集まり'],
+      ['office', '名', '事務所、会社', 'in the office', '事務所で', '', ''],
+      ['volunteer', '名', 'ボランティア', 'work as a volunteer', 'ボランティアとして働く', '', '']
+    ],
+    19: [
+      ['future', '名', '未来、将来', 'in the future', '将来は', '', ''],
+      ['past', '名', '過去', 'in the past', '昔は', '', ''],
+      ['century', '名', '世紀', 'the 21st century', '21世紀', 'cent(100)|ury(まとまり)', '100年ひとまとまり'],
+      ['weekend', '名', '週末', 'this weekend', '今週末', '', ''],
+      ['holiday', '名', '休日、祝日', 'a national holiday', '国民の祝日', 'holi(神聖な)|day(日)', 'もとは「聖なる日」'],
+      ['calendar', '名', 'カレンダー', 'check the calendar', 'カレンダーを確認する', '', ''],
+      ['moment', '名', '瞬間、ちょっとの間', 'wait a moment', 'ちょっと待って', '', ''],
+      ['date', '名', '日付', 'the date of the party', 'パーティーの日付', '', ''],
+      ['schedule', '名', '予定', 'a busy schedule', '忙しい予定', '', ''],
+      ['birthday', '名', '誕生日', 'a birthday party', '誕生日パーティー', '', '']
+    ],
+    20: [
+      ['health', '名', '健康', 'good for your health', '健康に良い', '', ''],
+      ['fever', '名', '熱', 'have a fever', '熱がある', '', ''],
+      ['headache', '名', '頭痛', 'have a headache', '頭が痛い', '', ''],
+      ['cold', '名', '風邪', 'catch a cold', '風邪をひく', '', '形容詞では「寒い・冷たい」'],
+      ['medicine', '名', '薬', 'take medicine', '薬を飲む', '', ''],
+      ['dream', '名', '夢', 'my dream is to be a pilot', '夢はパイロットになること', '', ''],
+      ['idea', '名', '考え、アイデア', 'a good idea', 'いい考え', '', ''],
+      ['memory', '名', '思い出、記憶', 'a happy memory', '楽しい思い出', '', ''],
+      ['energy', '名', '元気、エネルギー', 'full of energy', '元気いっぱい', '', ''],
+      ['heart', '名', '心、心臓', 'a warm heart', '温かい心', '', '']
+    ],
+    21: [
+      ['glad', '形', 'うれしい', 'glad to see you', '会えてうれしい', '', ''],
+      ['sad', '形', '悲しい', 'a sad story', '悲しい話', '', ''],
+      ['angry', '形', '怒った', 'get angry', '怒る', '', ''],
+      ['afraid', '形', 'こわがって', 'afraid of dogs', '犬がこわい', '', ''],
+      ['excited', '形', 'わくわくした', 'excited about the trip', '旅行にわくわくしている', '', ''],
+      ['surprised', '形', '驚いた', 'surprised at the news', 'その知らせに驚いた', '', ''],
+      ['tired', '形', '疲れた', 'tired after work', '仕事の後で疲れた', '', ''],
+      ['nervous', '形', '緊張した', 'nervous before the test', 'テスト前で緊張している', '', ''],
+      ['lonely', '形', 'さびしい', 'feel lonely', 'さびしく感じる', '', ''],
+      ['proud', '形', '誇りに思う', 'proud of you', 'あなたを誇りに思う', '', '']
+    ],
+    22: [
+      ['famous', '形', '有名な', 'a famous singer', '有名な歌手', '', ''],
+      ['popular', '形', '人気のある', 'a popular song', '人気の歌', '', ''],
+      ['beautiful', '形', '美しい', 'a beautiful view', '美しい景色', '', ''],
+      ['quiet', '形', '静かな', 'a quiet room', '静かな部屋', '', 'quite(かなり)と区別'],
+      ['dangerous', '形', '危険な', 'a dangerous place', '危険な場所', '', ''],
+      ['safe', '形', '安全な', 'a safe city', '安全な街', '', ''],
+      ['dirty', '形', '汚れた', 'dirty shoes', '汚れたくつ', '', ''],
+      ['dark', '形', '暗い', 'a dark night', '暗い夜', '', ''],
+      ['bright', '形', '明るい', 'a bright room', '明るい部屋', '', ''],
+      ['delicious', '形', 'とてもおいしい', 'delicious food', 'おいしい料理', '', '']
+    ],
+    23: [
+      ['huge', '形', '巨大な', 'a huge tree', '巨大な木', '', ''],
+      ['tiny', '形', 'とても小さい', 'a tiny kitten', 'ちっちゃな子ねこ', '', ''],
+      ['heavy', '形', '重い', 'a heavy box', '重い箱', '', ''],
+      ['wide', '形', '幅の広い', 'a wide river', '幅の広い川', '', ''],
+      ['narrow', '形', '狭い、細い', 'a narrow road', '狭い道', '', ''],
+      ['deep', '形', '深い', 'a deep lake', '深い湖', '', ''],
+      ['round', '形', '丸い', 'a round table', '丸いテーブル', '', ''],
+      ['enough', '形', '十分な', 'enough money', '十分なお金', '', ''],
+      ['full', '形', 'いっぱいの、満腹の', 'a full glass of milk', 'なみなみ1杯の牛乳', '', ''],
+      ['empty', '形', '空の', 'an empty box', '空っぽの箱', '', '']
+    ],
+    24: [
+      ['difficult', '形', '難しい', 'a difficult question', '難しい質問', '', ''],
+      ['easy', '形', '簡単な', 'an easy test', '簡単なテスト', '', ''],
+      ['important', '形', '重要な', 'an important meeting', '大事な会議', '', ''],
+      ['useful', '形', '役に立つ', 'useful information', '役に立つ情報', '', ''],
+      ['possible', '形', '可能な', 'if possible', 'できれば', '', ''],
+      ['necessary', '形', '必要な', 'necessary things', '必要なもの', '', ''],
+      ['simple', '形', '単純な、簡単な', 'a simple idea', 'シンプルな考え', '', ''],
+      ['perfect', '形', '完璧な', 'a perfect day', '完璧な一日', '', ''],
+      ['terrible', '形', 'ひどい', 'a terrible mistake', 'ひどい間違い', '', ''],
+      ['wonderful', '形', 'すばらしい', 'a wonderful time', 'すばらしい時間', '', '']
+    ],
+    25: [
+      ['early', '形', '早い', 'an early train', '早い時間の電車', '', ''],
+      ['late', '形', '遅れた、遅い', 'late for school', '学校に遅刻して', '', ''],
+      ['last', '形', '最後の、この前の', 'last week', '先週', '', ''],
+      ['next', '形', '次の', 'next Sunday', '次の日曜日', '', ''],
+      ['final', '形', '最後の、決勝の', 'the final match', '決勝戦', '', ''],
+      ['ready', '形', '準備ができた', 'ready to go', '出かける準備ができた', '', ''],
+      ['busy', '形', '忙しい', 'a busy day', '忙しい一日', '', ''],
+      ['free', '形', 'ひまな、無料の', 'free time', '自由な時間', '', ''],
+      ['modern', '形', '現代の', 'modern art', '現代美術', '', ''],
+      ['ancient', '形', '古代の', 'ancient Rome', '古代ローマ', '', '']
+    ],
+    26: [
+      ['kind', '形', '親切な', 'a kind person', '親切な人', '', '名詞では「種類」'],
+      ['friendly', '形', '人なつっこい、親しみやすい', 'a friendly dog', '人なつっこい犬', '', ''],
+      ['polite', '形', '礼儀正しい', 'polite words', 'ていねいな言葉', '', ''],
+      ['honest', '形', '正直な', 'an honest boy', '正直な少年', '', 'hは発音しない'],
+      ['brave', '形', '勇敢な', 'a brave firefighter', '勇敢な消防士', '', ''],
+      ['shy', '形', '恥ずかしがりの', 'a shy girl', '恥ずかしがりの少女', '', ''],
+      ['smart', '形', '頭のいい', 'a smart student', '頭のいい生徒', '', ''],
+      ['careful', '形', '注意深い', 'be careful', '気をつけて', '', ''],
+      ['lazy', '形', 'なまけ者の', 'a lazy cat', 'ぐうたらなねこ', '', ''],
+      ['funny', '形', 'おかしい、おもしろい', 'a funny story', 'おもしろい話', '', '']
+    ],
+    27: [
+      ['always', '副', 'いつも', 'always busy', 'いつも忙しい', '', ''],
+      ['usually', '副', 'ふつうは、たいてい', 'usually walk to school', 'たいてい歩いて登校する', '', ''],
+      ['often', '副', 'よく、しばしば', 'often go fishing', 'よく釣りに行く', '', ''],
+      ['sometimes', '副', 'ときどき', 'sometimes eat out', 'ときどき外食する', '', ''],
+      ['never', '副', '決して〜ない', 'never give up', '決してあきらめない', '', ''],
+      ['almost', '副', 'ほとんど', 'almost every day', 'ほぼ毎日', '', ''],
+      ['quite', '副', 'かなり', 'quite cold today', '今日はかなり寒い', '', 'quiet(静かな)と区別'],
+      ['really', '副', '本当に', 'really fun', '本当に楽しい', '', ''],
+      ['especially', '副', '特に', 'especially in summer', '特に夏に', '', ''],
+      ['only', '副', 'ただ〜だけ', 'only one apple', 'りんご1個だけ', '', '']
+    ],
+    28: [
+      ['already', '副', 'すでに、もう', 'already finished', 'もう終わった', '', ''],
+      ['yet', '副', '（否定文で）まだ', 'not yet', 'まだです', '', ''],
+      ['soon', '副', 'まもなく、すぐに', 'see you soon', 'またすぐに会おう', '', ''],
+      ['later', '副', '後で', 'talk later', '後で話そう', '', ''],
+      ['abroad', '副', '外国へ、海外で', 'study abroad', '留学する', '', ''],
+      ['outside', '副', '外で', 'play outside', '外で遊ぶ', '', ''],
+      ['together', '副', 'いっしょに', 'sing together', 'いっしょに歌う', '', ''],
+      ['instead', '副', 'その代わりに', 'tea instead of coffee', 'コーヒーの代わりに紅茶', '', ''],
+      ['however', '副', 'しかしながら', 'however, it rained', 'しかし、雨が降った', '', ''],
+      ['finally', '副', 'ついに、最後に', 'finally arrived', 'ついに到着した', '', '']
+    ],
+    29: [
+      ['during', '前', '〜の間に', 'during the summer', '夏の間に', '', ''],
+      ['until', '前', '〜までずっと', 'wait until five', '5時まで待つ', '', ''],
+      ['since', '前', '〜以来', 'since last year', '去年からずっと', '', ''],
+      ['through', '前', '〜を通り抜けて', 'through the window', '窓を通って', '', ''],
+      ['across', '前', '〜を横切って、向こう側に', 'across the river', '川の向こうに', '', ''],
+      ['along', '前', '〜に沿って', 'walk along the beach', '浜辺に沿って歩く', '', ''],
+      ['among', '前', '（3つ以上）の間で', 'popular among students', '学生の間で人気', '', 'betweenは2つの間'],
+      ['without', '前', '〜なしで', 'coffee without sugar', '砂糖なしのコーヒー', '', ''],
+      ['between', '前', '（2つ）の間に', 'between you and me', 'ここだけの話', '', 'amongは3つ以上の間'],
+      ['behind', '前', '〜の後ろに', 'behind the door', 'ドアの後ろに', '', '']
+    ],
+    30: [
+      ['because', '接', 'なぜなら〜だから', 'because it rained', '雨が降ったので', '', ''],
+      ['though', '接', '〜だけれども', 'though it was cold', '寒かったけれど', '', ''],
+      ['while', '接', '〜する間に', 'while I was sleeping', '私が寝ている間に', '', ''],
+      ['before', '前', '〜の前に', 'before dinner', '夕食の前に', '', ''],
+      ['after', '前', '〜の後に', 'after school', '放課後', '', ''],
+      ['than', '接', '〜よりも', 'taller than me', '私より背が高い', '', ''],
+      ['either', '副', '（A or Bで）どちらか', 'either tea or coffee', '紅茶かコーヒーのどちらか', '', ''],
+      ['both', '形', '両方の', 'both of us', '私たち2人とも', '', ''],
+      ['toward', '前', '〜の方へ', 'walk toward the station', '駅の方へ歩く', '', ''],
+      ['against', '前', '〜に反対して、〜にもたれて', 'against the wall', '壁にもたれて', '', '']
+    ]
+  };
+
+  /* =========================================================
+   * 2-C. 級の定義（2級・3級は別ゲーム扱い：記録・進捗を級ごとに保存）
+   *      rankNeed: ENGLISH LEVEL 各ランクに必要な習得率。
+   *      3級は NEAR NATIVE まで（NATIVE SPEAKER は2級でのみ到達可能）
+   * ========================================================= */
+  const GRADES = {
+    g2: {
+      id: 'g2', label: '英検2級', badge: 'EIKEN 2', coreLabel: '合格コア',
+      units: UNIT_DEFS_G2, raw: RAW_WORDS_G2, idPrefix: 'u',
+      cats: { verb: '動詞', noun: '名詞', adj: '形容詞・副詞', mix: '紛らわしい語' },
+      rankNeed: [0, 0.03, 0.10, 0.22, 0.38, 0.55, 0.75, 0.95]
+    },
+    g3: {
+      id: 'g3', label: '英検3級', badge: 'EIKEN 3', coreLabel: '頻出',
+      units: UNIT_DEFS_G3, raw: RAW_WORDS_G3, idPrefix: 'g3u',
+      cats: { verb: '動詞', noun: '名詞', adj: '形容詞・副詞', mix: '前置詞・接続詞' },
+      rankNeed: [0, 0.05, 0.15, 0.30, 0.50, 0.72, 1.00]
+    }
+  };
+
+  // 選択中の級のデータ（級を切り替えると差し替わる）
+  let CUR_GRADE = GRADES.g2;
+  let UNIT_DEFS = CUR_GRADE.units;
+  let WORDS = [];
+
+  function setGradeData(gradeId) {
+    CUR_GRADE = GRADES[gradeId] || GRADES.g2;
+    UNIT_DEFS = CUR_GRADE.units;
+    if (!CUR_GRADE.words) CUR_GRADE.words = buildWords(CUR_GRADE);
+    WORDS = CUR_GRADE.words;
+  }
+
+  // 級の全単語をフラット配列に展開
+  function buildWords(grade) {
+    const out = [];
+    grade.units.forEach(u => {
+      const list = grade.raw[u.id] || [];
+      list.forEach((row, idx) => {
+        out.push({
+          id: `${grade.idPrefix}${u.id}_${String(idx + 1).padStart(2, '0')}`,
+          unit: u.id,
+          cat: u.cat,
+          word: row[0],
+          pos: row[1],
+          meaning: row[2],
+          colloc: row[3],
+          collocJa: row[4],
+          etymParts: row[5] ? row[5].split('|') : [],
+          etymNote: row[6] || ''
+        });
       });
     });
-  });
+    return out;
+  }
+  setGradeData('g2');
 
   /* =========================================================
    * 3. 状態管理（インメモリ・即座に成長＆解放が楽しいRPG設計）
@@ -1796,7 +2669,7 @@
     { lv: 2, title: '8BIT 単語ハンター' },
     { lv: 3, title: 'スキマ時間の達人' },
     { lv: 5, title: '語彙バスター' },
-    { lv: 8, title: '英検2級チャレンジャー' },
+    { lv: 8, title: '{GRADE}チャレンジャー' },
     { lv: 12, title: '高速スペルナイト' },
     { lv: 18, title: '合格ライン突破者' },
     { lv: 25, title: '伝説の英単語マスター' }
@@ -1817,7 +2690,33 @@
     { id: 'weak_buster', name: '苦手バスター', desc: '苦手・あやふや特訓を完走する' }
   ];
 
+  /* ---------- localStorage 保存（使えない環境では黙ってメモリのみで動作） ---------- */
+  const STORE_PREFIX = '8biteitan:v1:';
+  const Store = {
+    get(key) {
+      try {
+        const s = localStorage.getItem(STORE_PREFIX + key);
+        return s ? JSON.parse(s) : null;
+      } catch (e) {
+        return null;
+      }
+    },
+    set(key, val) {
+      try {
+        localStorage.setItem(STORE_PREFIX + key, JSON.stringify(val));
+      } catch (e) { /* 保存できなくてもプレイは継続 */ }
+    }
+  };
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
   const State = {
+    grade: 'g2',
+    todayDate: '',
+    rankPeak: 0,   // これまでに到達した最高 ENGLISH LEVEL（ランクアップ演出用）
     // wordId -> 0:未学習, 1:苦手, 2:あやふや, 3:習得済
     wordStatus: {},
     exp: 0,
@@ -1853,7 +2752,7 @@
       for (const r of RANKS) {
         if (this.level >= r.lv) title = r.title;
       }
-      return title;
+      return title.replace('{GRADE}', CUR_GRADE.label);
     },
 
     addExpAndCoins(addExp, addCoins) {
@@ -1896,14 +2795,89 @@
       this.level = 1;
       this.coins = 0;
       this.todayWords = 0;
+      this.todayDate = todayStr();
       this.bestCombo = 0;
       this.setsCleared = 0;
       this.weakDrillsCleared = 0;
       this.unlockedThemes = new Set(['fc']);
       this.activeTheme = 'fc';
       this.unlockedBadges = new Set();
+      this.rankPeak = 0;
       this.missions.forEach(m => { m.prog = 0; m.done = false; });
       document.body.setAttribute('data-theme', 'fc');
+    },
+
+    // 日付が変わったら「本日の語数」とデイリーミッションをリセット
+    rollDay() {
+      const t = todayStr();
+      if (this.todayDate !== t) {
+        this.todayDate = t;
+        this.todayWords = 0;
+        this.missions.forEach(m => { m.prog = 0; m.done = false; });
+      }
+    },
+
+    serialize() {
+      return {
+        wordStatus: this.wordStatus,
+        exp: this.exp,
+        level: this.level,
+        coins: this.coins,
+        todayWords: this.todayWords,
+        todayDate: this.todayDate,
+        bestCombo: this.bestCombo,
+        setsCleared: this.setsCleared,
+        weakDrillsCleared: this.weakDrillsCleared,
+        unlockedThemes: [...this.unlockedThemes],
+        activeTheme: this.activeTheme,
+        unlockedBadges: [...this.unlockedBadges],
+        rankPeak: this.rankPeak,
+        missions: this.missions.map(m => ({ id: m.id, prog: m.prog, done: m.done }))
+      };
+    },
+
+    // 級ごとの記録を読み込む（無ければ初期状態）
+    load(gradeId) {
+      this.grade = gradeId;
+      this.resetAll();
+      const d = Store.get(`grade:${gradeId}`);
+      if (d && typeof d === 'object') {
+        if (d.wordStatus && typeof d.wordStatus === 'object') this.wordStatus = d.wordStatus;
+        ['exp', 'level', 'coins', 'todayWords', 'bestCombo', 'setsCleared', 'weakDrillsCleared', 'rankPeak'].forEach(k => {
+          if (Number.isFinite(d[k])) this[k] = d[k];
+        });
+        if (this.level < 1) this.level = 1;
+        if (typeof d.todayDate === 'string') this.todayDate = d.todayDate;
+        if (Array.isArray(d.unlockedThemes)) {
+          d.unlockedThemes.forEach(id => { if (THEMES.some(t => t.id === id)) this.unlockedThemes.add(id); });
+        }
+        if (typeof d.activeTheme === 'string' && this.unlockedThemes.has(d.activeTheme)) this.activeTheme = d.activeTheme;
+        if (Array.isArray(d.unlockedBadges)) this.unlockedBadges = new Set(d.unlockedBadges);
+        if (Array.isArray(d.missions)) {
+          d.missions.forEach(s => {
+            const m = this.missions.find(x => x.id === (s && s.id));
+            if (m) { m.prog = Number(s.prog) || 0; m.done = !!s.done; }
+          });
+        }
+      }
+      this.rollDay();
+      document.body.setAttribute('data-theme', this.activeTheme);
+    },
+
+    save() {
+      Store.set(`grade:${this.grade}`, this.serialize());
+    }
+  };
+
+  // ENGLISH LEVEL 判定（選択中の級の習得済語数から算出）
+  const EngRank = {
+    current() {
+      const total = WORDS.length;
+      const need = CUR_GRADE.rankNeed.map(r => Math.ceil(r * total));
+      const ok = WORDS.filter(w => State.getStatus(w.id) === 3).length;
+      let idx = 0;
+      need.forEach((n, i) => { if (ok >= n) idx = i; });
+      return { idx, ok, need };
     }
   };
 
@@ -2359,7 +3333,71 @@
       Speech.init();
       this.injectStaticIcons();
       this.bindEvents();
+      const meta = Store.get('meta');
+      this.switchGrade(meta && GRADES[meta.grade] ? meta.grade : 'g2', true);
       this.renderHome();
+    },
+
+    /* ---------------- 級の切り替え（記録・進捗も丸ごと差し替え） ---------------- */
+    switchGrade(gradeId, initial = false) {
+      if (!initial) State.save();
+      setGradeData(gradeId);
+      State.load(CUR_GRADE.id);
+      Store.set('meta', { grade: CUR_GRADE.id });
+      this.applyGradeLabels();
+    },
+
+    applyGradeLabels() {
+      const g = CUR_GRADE;
+      const n = WORDS.length;
+      document.title = `${g.label} 8BIT 英単語タイピング道場`;
+      document.getElementById('brandBadge').textContent = g.badge;
+      document.getElementById('brandName').textContent = `8BIT 英単語道場 (${n}語)`;
+      document.getElementById('masteryTitle').textContent = `${g.coreLabel}${n}語 進捗`;
+      document.getElementById('vocabAllTab').textContent = `全${n}語`;
+      document.getElementById('ladderGrade').textContent = g.label;
+      document.querySelectorAll('#catTabs .tab-btn').forEach(btn => {
+        const cat = btn.dataset.cat;
+        btn.textContent = `${g.cats[cat]}(${WORDS.filter(w => w.cat === cat).length})`;
+      });
+      document.querySelectorAll('#gradeTabs .tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.grade === g.id);
+      });
+    },
+
+    renderEngRank() {
+      const { idx, ok, need } = EngRank.current();
+      const r = ENG_RANKS[idx];
+      document.getElementById('engRankIcon').innerHTML = spriteSvg(r.sprite, 48);
+      document.getElementById('engRankName').textContent = r.name;
+      document.getElementById('engRankJa').textContent = r.ja;
+
+      const fill = document.getElementById('engRankFill');
+      const next = document.getElementById('engRankNext');
+      if (idx + 1 < need.length) {
+        const span = Math.max(1, need[idx + 1] - need[idx]);
+        fill.style.width = `${Math.min(100, ((ok - need[idx]) / span) * 100)}%`;
+        next.textContent = `NEXT: ${ENG_RANKS[idx + 1].name} まで あと${need[idx + 1] - ok}語 習得`;
+      } else if (idx + 1 < ENG_RANKS.length) {
+        fill.style.width = '100%';
+        next.textContent = `${CUR_GRADE.label}の最高ランク！ ${ENG_RANKS[idx + 1].name} は英検2級で`;
+      } else {
+        fill.style.width = '100%';
+        next.textContent = 'MAX RANK! 完全制覇おめでとう！';
+      }
+    },
+
+    // セット終了時に最高到達ランクを更新したら演出
+    checkRankUp() {
+      const { idx } = EngRank.current();
+      if (idx <= State.rankPeak) return;
+      State.rankPeak = idx;
+      const r = ENG_RANKS[idx];
+      document.getElementById('rankUpIcon').innerHTML = spriteSvg(r.sprite, 96);
+      document.getElementById('rankUpName').textContent = r.name;
+      document.getElementById('rankUpJa').textContent = `${r.ja}（${CUR_GRADE.label}）`;
+      document.getElementById('rankUpOverlay').classList.add('show');
+      ChipAudio.playLevelUp();
     },
 
     injectStaticIcons() {
@@ -2400,6 +3438,8 @@
 
     /* ---------------- ホーム画面描画 ---------------- */
     renderHome() {
+      State.rollDay();
+
       // プレイヤーHUD
       const nextExp = State.expForNext(State.level);
       document.getElementById('hudLevel').textContent = `LV.${State.level}`;
@@ -2468,6 +3508,9 @@
         btn.addEventListener('click', () => this.startSession({ type: 'unit', unitId: u.id }));
         grid.appendChild(btn);
       });
+
+      this.renderEngRank();
+      State.save();
     },
 
     /* ---------------- セッション開始 ---------------- */
@@ -2829,6 +3872,7 @@
       }
 
       this.updateComboTag();
+      State.save();
       this.results.push({ item, isTimeout, latMs, miss: this.curMiss, hint: this.curHint, status: st });
 
       // スペル全開示
@@ -2988,10 +4032,33 @@
       }
 
       this.showScreen('screenResult');
+      this.checkRankUp();
+      State.save();
     },
 
     /* ---------------- 実績＆テーマショップ画面 ---------------- */
     renderRewards() {
+      // ENGLISH LEVEL ランク一覧（未到達は ??? のシルエット）
+      const { idx: curIdx, need } = EngRank.current();
+      const reachedMax = Math.max(curIdx, Math.min(State.rankPeak, need.length - 1));
+      const ladder = document.getElementById('rankLadder');
+      ladder.innerHTML = '';
+      ENG_RANKS.forEach((r, i) => {
+        const inGrade = i < need.length;
+        const reached = inGrade && i <= reachedMax;
+        const card = document.createElement('div');
+        card.className = `px-box ladder-card${i === curIdx ? ' is-current' : ''}${reached ? '' : ' is-locked'}`;
+        const sub = !inGrade
+          ? '英検2級で解放'
+          : (reached ? `${r.ja} / ${need[i]}語〜` : `${need[i]}語 習得で解放`);
+        card.innerHTML = `
+          ${spriteSvg(r.sprite, 40, !reached)}
+          <div class="ladder-name px-font">${reached ? r.name : '???'}</div>
+          <div class="ladder-sub">${sub}</div>
+        `;
+        ladder.appendChild(card);
+      });
+
       document.getElementById('shopCoins').textContent = State.coins;
       const sg = document.getElementById('shopGrid');
       sg.innerHTML = '';
@@ -3013,6 +4080,7 @@
           if (owned) {
             State.activeTheme = t.id;
             document.body.setAttribute('data-theme', t.id);
+            State.save();
             ChipAudio.playClear();
             this.renderRewards();
           } else if (State.coins >= t.cost) {
@@ -3020,6 +4088,7 @@
             State.unlockedThemes.add(t.id);
             State.activeTheme = t.id;
             document.body.setAttribute('data-theme', t.id);
+            State.save();
             ChipAudio.playLevelUp();
             this.showToast(`THEME UNLOCKED: ${t.name}`);
             this.renderRewards();
@@ -3091,6 +4160,7 @@
         row.querySelector('[data-st]').addEventListener('click', (e) => {
           const next = (State.getStatus(w.id) + 1) % 4;
           State.setStatus(w.id, next);
+          State.save();
           e.currentTarget.textContent = labels[next];
           e.currentTarget.className = `px-btn ${clsMap[next]}`;
         });
@@ -3180,6 +4250,28 @@
         });
       });
 
+      // 級セレクト
+      document.querySelectorAll('#gradeTabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.grade === CUR_GRADE.id) return;
+          this.switchGrade(btn.dataset.grade);
+          this.renderHome();
+          ChipAudio.init();
+          ChipAudio.playClear();
+          this.showToast(`${CUR_GRADE.label} にきりかえ`);
+        });
+      });
+
+      // ENGLISH LEVEL → ランク一覧へ
+      document.getElementById('engRankBox').addEventListener('click', () => {
+        this.renderRewards();
+        this.showScreen('screenRewards');
+      });
+
+      document.getElementById('btnRankUpOk').addEventListener('click', () => {
+        document.getElementById('rankUpOverlay').classList.remove('show');
+      });
+
       // メインスタートボタン
       document.getElementById('btnQuickQuest').addEventListener('click', () => {
         this.startSession({ type: 'quick' });
@@ -3214,8 +4306,9 @@
           resetBtn.textContent = '記録リセット';
           resetBtn.classList.remove('is-red');
           State.resetAll();
+          State.save();
           this.renderHome();
-          this.showToast('記録をリセットしました');
+          this.showToast(`${CUR_GRADE.label}の記録をリセットしました`);
         }
       });
 
