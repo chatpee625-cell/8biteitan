@@ -4744,8 +4744,18 @@
         pool = this.shuffle(WORDS).sort((a, b) => prioOf(a) - prioOf(b)).slice(0, 10);
         unitTag = 'スキマ特訓';
       } else if (config.type === 'unit') {
+        // ユニット：選んだモードの★をまだ持っていない単語を優先
+        //   0: このモードで苦手・あやふや → 1: 1つ手前の★まで取得済（次に取る★がこのモード）
+        //   → 2: もっと手前（未学習など） → 3: このモードの★は取得済み
+        const k = MODE_KEYS.indexOf(this.mode) + 1;
+        const unitPrio = (w) => {
+          const p = State.getProg(w.id);
+          if ((p.c === 1 || p.c === 2) && p.m === k) return 0;
+          if (p.s < k) return p.s === k - 1 ? 1 : 2;
+          return 3;
+        };
         pool = this.shuffle(WORDS.filter(w => w.unit === config.unitId))
-          .sort((a, b) => prioOf(a) - prioOf(b))
+          .sort((a, b) => unitPrio(a) - unitPrio(b))
           .slice(0, this.sessionSize);
         unitTag = `UNIT ${String(config.unitId).padStart(2, '0')}`;
       } else if (config.type === 'custom') {
