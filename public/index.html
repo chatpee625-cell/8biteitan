@@ -1100,9 +1100,58 @@
     ========================================================= */
     .grade-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       margin-bottom: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .grade-switch {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* アプリ内ブラウザ（LINE等）向け：音声読み上げ不可の案内 */
+    .browser-warn {
+      display: none;
+      background: var(--accent-red);
+      color: #ffffff;
+      border-bottom: 3px solid var(--border-main);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+
+    .browser-warn.show {
+      display: block;
+    }
+
+    .browser-warn-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .browser-warn-head strong {
+      flex: 1;
+    }
+
+    .browser-warn-sub {
+      font-size: 0.72rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .browser-warn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .browser-warn .px-btn {
+      padding: 4px 9px;
+      font-size: 0.76rem;
     }
 
     .grade-switch .tab-btn {
@@ -1302,6 +1351,19 @@
     </div>
   </div>
 
+  <!-- LINE等のアプリ内ブラウザで開いた時の案内（音声読み上げ非対応） -->
+  <div id="browserWarn" class="browser-warn" role="alert">
+    <div class="browser-warn-head">
+      <strong id="browserWarnText">このブラウザでは音声読み上げが使えません</strong>
+      <button id="btnWarnClose" class="px-btn" type="button" aria-label="閉じる">×</button>
+    </div>
+    <div class="browser-warn-sub">Safari または Chrome で開くと、発音が聞けます。<br>開けない時は、右上（または右下）のメニュー →「ブラウザで開く」を選んでください。</div>
+    <div class="browser-warn-row">
+      <button id="btnOpenExternal" class="px-btn is-gold" type="button">ブラウザで開く</button>
+      <button id="btnCopyUrl" class="px-btn" type="button">URLをコピー</button>
+    </div>
+  </div>
+
   <!-- コンパクトヘッダー（絵文字ゼロ・ドットSVGアイコン） -->
   <header class="top-header">
     <div class="brand-block">
@@ -1320,8 +1382,10 @@
   <section id="screenHome" class="screen active">
     <!-- 級セレクト（級ごとに記録・進捗を切り替え） -->
     <div class="grade-switch" id="gradeTabs">
-      <button class="tab-btn active" data-grade="g2" type="button">英検2級</button>
+      <button class="tab-btn" data-grade="g4" type="button">英検4級</button>
       <button class="tab-btn" data-grade="g3" type="button">英検3級</button>
+      <button class="tab-btn" data-grade="gp2" type="button">英検準2級</button>
+      <button class="tab-btn active" data-grade="g2" type="button">英検2級</button>
     </div>
 
     <!-- プレイヤーレベル・EXP・コインHUD -->
@@ -1757,6 +1821,26 @@
     ]
   };
 
+  // 最上位 MASTER：星入りの金トロフィー
+  PX_SPRITES.master = [
+    '................',
+    '..kkkkkkkkkkkk..',
+    'kkkggggwwggggkkk',
+    'kgkgggwwwwgggkgk',
+    'kgkgwwwwwwwwgkgk',
+    'kgkgggwwwwgggkgk',
+    'kkkggwwggwwggkkk',
+    '...kggggggggk...',
+    '....kggggggk....',
+    '.....kkggkk.....',
+    '......kggk......',
+    '......kggk......',
+    '.....kkggkk.....',
+    '....kddddddk....',
+    '...kkkkkkkkkk...',
+    '................'
+  ];
+
   const PX_PAL = {
     k: 'var(--px-outline)', w: 'var(--text-main)', g: 'var(--accent-gold)',
     c: 'var(--accent-primary)', r: 'var(--accent-red)', p: 'var(--accent-pink)',
@@ -1793,7 +1877,8 @@
     { name: 'TRAVELER', ja: '旅行で困らない', sprite: PX_SPRITES.traveler },
     { name: 'BUSINESS PRO', ja: '仕事で使える', sprite: PX_SPRITES.business },
     { name: 'NEAR NATIVE', ja: 'ほぼネイティブ', sprite: PX_SPRITES.near },
-    { name: 'NATIVE SPEAKER', ja: 'ネイティブ', sprite: PX_SPRITES.native }
+    { name: 'NATIVE SPEAKER', ja: 'ネイティブ', sprite: PX_SPRITES.native },
+    { name: 'MASTER', ja: '英単語マスター', sprite: PX_SPRITES.master }
   ];
 
   /* =========================================================
@@ -2606,24 +2691,850 @@
   };
 
   /* =========================================================
-   * 2-C. 級の定義（2級・3級は別ゲーム扱い：記録・進捗を級ごとに保存）
-   *      rankNeed: ENGLISH LEVEL 各ランクに必要な習得率。
-   *      3級は NEAR NATIVE まで（NATIVE SPEAKER は2級でのみ到達可能）
+   * 2-D. 英検4級 頻出 300語データベース（30ユニット × 10語）
    * ========================================================= */
+  const UNIT_DEFS_G4 = [
+    // 動詞 110語 (UNIT 1-11)
+    { id: 1, cat: 'verb', title: 'はじめの動詞1: 毎日の行動' },
+    { id: 2, cat: 'verb', title: 'はじめの動詞2: 学校・勉強' },
+    { id: 3, cat: 'verb', title: 'はじめの動詞3: 遊び・趣味' },
+    { id: 4, cat: 'verb', title: 'はじめの動詞4: 家・家事' },
+    { id: 5, cat: 'verb', title: 'はじめの動詞5: 気持ち・考え' },
+    { id: 6, cat: 'verb', title: 'はじめの動詞6: 会話・伝える' },
+    { id: 7, cat: 'verb', title: 'はじめの動詞7: 移動・動き' },
+    { id: 8, cat: 'verb', title: 'はじめの動詞8: 買い物・持ち物' },
+    { id: 9, cat: 'verb', title: 'はじめの動詞9: 時間・変化・天気' },
+    { id: 10, cat: 'verb', title: 'はじめの動詞10: 人との関わり' },
+    { id: 11, cat: 'verb', title: 'はじめの動詞11: 体を使う動き' },
+    // 名詞 90語 (UNIT 12-20)
+    { id: 12, cat: 'noun', title: 'はじめの名詞1: 家族・人' },
+    { id: 13, cat: 'noun', title: 'はじめの名詞2: 学校' },
+    { id: 14, cat: 'noun', title: 'はじめの名詞3: 家・身の回り' },
+    { id: 15, cat: 'noun', title: 'はじめの名詞4: 町・場所' },
+    { id: 16, cat: 'noun', title: 'はじめの名詞5: 食べ物・飲み物' },
+    { id: 17, cat: 'noun', title: 'はじめの名詞6: 動物・自然' },
+    { id: 18, cat: 'noun', title: 'はじめの名詞7: スポーツ・趣味' },
+    { id: 19, cat: 'noun', title: 'はじめの名詞8: 時間・季節' },
+    { id: 20, cat: 'noun', title: 'はじめの名詞9: 乗り物・持ち物' },
+    // 形容詞・副詞 80語 (UNIT 21-28)
+    { id: 21, cat: 'adj', title: '形容詞1: 気持ち・体調' },
+    { id: 22, cat: 'adj', title: '形容詞2: 大きさ・新旧・温度' },
+    { id: 23, cat: 'adj', title: '形容詞3: 見た目・天気' },
+    { id: 24, cat: 'adj', title: '形容詞4: 評価・比べる' },
+    { id: 25, cat: 'adj', title: '形容詞5: 色・順番' },
+    { id: 26, cat: 'adj', title: '副詞1: 頻度・程度' },
+    { id: 27, cat: 'adj', title: '副詞2: 時・場所' },
+    { id: 28, cat: 'adj', title: '副詞3: 会話でよく使う' },
+    // 前置詞・疑問詞 20語 (UNIT 29-30)
+    { id: 29, cat: 'mix', title: 'つなぎ語1: 前置詞' },
+    { id: 30, cat: 'mix', title: 'つなぎ語2: 疑問詞・接続詞' }
+  ];
+
+  const RAW_WORDS_G4 = {
+    1: [
+      ['get', '動', '〜を手に入れる、（get upで）起きる', 'get up at six', '6時に起きる', '', ''],
+      ['go', '動', '行く', 'go to school', '学校へ行く', '', ''],
+      ['come', '動', '来る', 'come to my house', '私の家に来る', '', ''],
+      ['eat', '動', '〜を食べる', 'eat breakfast', '朝ごはんを食べる', '', ''],
+      ['drink', '動', '〜を飲む', 'drink some water', '水を飲む', '', ''],
+      ['sleep', '動', '眠る', 'sleep well', 'よく眠る', '', ''],
+      ['sit', '動', 'すわる', 'sit down here', 'ここにすわる', '', ''],
+      ['stand', '動', '立つ', 'stand up', '立ち上がる', '', ''],
+      ['walk', '動', '歩く', 'walk to the park', '公園まで歩く', '', ''],
+      ['open', '動', '〜を開ける', 'open the window', '窓を開ける', '', '']
+    ],
+    2: [
+      ['read', '動', '〜を読む', 'read a book', '本を読む', '', ''],
+      ['write', '動', '〜を書く', 'write a letter', '手紙を書く', '', ''],
+      ['study', '動', '〜を勉強する', 'study English', '英語を勉強する', '', ''],
+      ['learn', '動', '〜を学ぶ、覚える', 'learn new words', '新しい単語を覚える', '', ''],
+      ['teach', '動', '〜を教える', 'teach music', '音楽を教える', '', ''],
+      ['speak', '動', '〜を話す', 'speak Japanese', '日本語を話す', '', ''],
+      ['listen', '動', '聞く', 'listen to music', '音楽を聞く', '', 'tは発音しない'],
+      ['look', '動', '見る', 'look at the board', '黒板を見る', '', ''],
+      ['watch', '動', '〜をじっと見る', 'watch TV', 'テレビを見る', '', ''],
+      ['see', '動', '〜が見える、会う', 'see a movie', '映画を見る', '', '']
+    ],
+    3: [
+      ['play', '動', '（スポーツを）する、遊ぶ', 'play soccer', 'サッカーをする', '', ''],
+      ['sing', '動', '歌う', 'sing a song', '歌を歌う', '', ''],
+      ['dance', '動', '踊る', 'dance together', 'いっしょに踊る', '', ''],
+      ['swim', '動', '泳ぐ', 'swim in the pool', 'プールで泳ぐ', '', ''],
+      ['ski', '動', 'スキーをする', 'ski in winter', '冬にスキーをする', '', ''],
+      ['skate', '動', 'スケートをする', 'skate on the ice', '氷の上ですべる', '', ''],
+      ['ride', '動', '〜に乗る', 'ride a bike', '自転車に乗る', '', ''],
+      ['draw', '動', '（線で）〜をかく', 'draw a picture', '絵をかく', '', ''],
+      ['paint', '動', '（絵の具で）〜をかく、ぬる', 'paint the wall', '壁をぬる', '', ''],
+      ['enjoy', '動', '〜を楽しむ', 'enjoy the game', '試合を楽しむ', '', '']
+    ],
+    4: [
+      ['cook', '動', '〜を料理する', 'cook dinner', '夕食を作る', '', ''],
+      ['wash', '動', '〜を洗う', 'wash my hands', '手を洗う', '', ''],
+      ['clean', '動', '〜をそうじする', 'clean the room', '部屋をそうじする', '', ''],
+      ['close', '動', '〜を閉める', 'close the door', 'ドアを閉める', '', ''],
+      ['wait', '動', '待つ', 'wait for the bus', 'バスを待つ', '', ''],
+      ['help', '動', '〜を手伝う', 'help my father', '父を手伝う', '', ''],
+      ['live', '動', '住む', 'live in Tokyo', '東京に住む', '', ''],
+      ['stay', '動', '泊まる、とどまる', 'stay home', '家にいる', '', ''],
+      ['use', '動', '〜を使う', 'use this pen', 'このペンを使う', '', ''],
+      ['put', '動', '〜を置く', 'put the cup on the table', 'カップをテーブルに置く', '', '']
+    ],
+    5: [
+      ['like', '動', '〜が好きだ', 'like dogs', '犬が好きだ', '', ''],
+      ['love', '動', '〜が大好きだ', 'love my family', '家族が大好きだ', '', ''],
+      ['want', '動', '〜がほしい', 'want a new bag', '新しいかばんがほしい', '', ''],
+      ['know', '動', '〜を知っている', 'know his name', '彼の名前を知っている', '', 'kは発音しない'],
+      ['think', '動', '思う、考える', 'think about the future', '将来について考える', '', ''],
+      ['feel', '動', '〜と感じる', 'feel happy', '幸せに感じる', '', ''],
+      ['hope', '動', '〜を望む', 'hope so', 'そうだといいな', '', ''],
+      ['need', '動', '〜が必要だ', 'need a pencil', '鉛筆が必要だ', '', ''],
+      ['understand', '動', '〜がわかる', 'understand English', '英語がわかる', '', ''],
+      ['forget', '動', '〜を忘れる', 'forget my umbrella', 'かさを忘れる', '', '']
+    ],
+    6: [
+      ['say', '動', '〜と言う', 'say hello', 'こんにちはと言う', '', ''],
+      ['tell', '動', '〜に話す、伝える', 'tell me the way', '私に道を教えて', '', ''],
+      ['talk', '動', '話す、しゃべる', 'talk with friends', '友達としゃべる', '', ''],
+      ['ask', '動', '〜をたずねる', 'ask the teacher', '先生にたずねる', '', ''],
+      ['answer', '動', '〜に答える', 'answer the phone', '電話に出る', '', ''],
+      ['call', '動', '〜に電話する', 'call my mother', '母に電話する', '', ''],
+      ['hear', '動', '〜が聞こえる', 'hear a sound', '音が聞こえる', '', ''],
+      ['show', '動', '〜を見せる', 'show me your notebook', 'ノートを見せて', '', ''],
+      ['give', '動', '〜を与える', 'give her a present', '彼女にプレゼントをあげる', '', ''],
+      ['send', '動', '〜を送る', 'send an email', 'メールを送る', '', '']
+    ],
+    7: [
+      ['run', '動', '走る', 'run fast', '速く走る', '', ''],
+      ['fly', '動', '飛ぶ', 'fly in the sky', '空を飛ぶ', '', ''],
+      ['drive', '動', '運転する', 'drive to the lake', '湖まで車で行く', '', ''],
+      ['leave', '動', '〜を出発する', 'leave the house', '家を出る', '', ''],
+      ['arrive', '動', '着く', 'arrive at the station', '駅に着く', '', ''],
+      ['visit', '動', '〜を訪ねる', 'visit Kyoto', '京都を訪れる', '', ''],
+      ['move', '動', '動く、引っ越す', 'move to Osaka', '大阪へ引っ越す', '', ''],
+      ['turn', '動', '曲がる', 'turn left', '左に曲がる', '', ''],
+      ['stop', '動', '止まる、〜をやめる', 'stop the car', '車を止める', '', ''],
+      ['start', '動', '〜を始める', 'start the game', '試合を始める', '', '']
+    ],
+    8: [
+      ['buy', '動', '〜を買う', 'buy some bread', 'パンを買う', '', ''],
+      ['sell', '動', '〜を売る', 'sell flowers', '花を売る', '', ''],
+      ['pay', '動', '払う', 'pay five dollars', '5ドル払う', '', ''],
+      ['take', '動', '〜を取る、連れていく', 'take a picture', '写真を撮る', '', ''],
+      ['bring', '動', '〜を持ってくる', 'bring your lunch', 'お弁当を持ってくる', '', ''],
+      ['carry', '動', '〜を運ぶ', 'carry the box', '箱を運ぶ', '', ''],
+      ['find', '動', '〜を見つける', 'find the key', 'かぎを見つける', '', ''],
+      ['lose', '動', '〜をなくす', 'lose my wallet', '財布をなくす', '', ''],
+      ['keep', '動', '〜を持ち続ける、保つ', 'keep a diary', '日記をつける', '', ''],
+      ['try', '動', '〜をためす、やってみる', 'try again', 'もう一度やってみる', '', '']
+    ],
+    9: [
+      ['begin', '動', '始まる', 'begin at nine', '9時に始まる', '', ''],
+      ['finish', '動', '〜を終える', 'finish lunch', '昼食を食べ終える', '', ''],
+      ['become', '動', '〜になる', 'become a teacher', '先生になる', '', ''],
+      ['grow', '動', '育つ、〜を育てる', 'grow tomatoes', 'トマトを育てる', '', ''],
+      ['change', '動', '〜を変える', 'change clothes', '着替える', '', ''],
+      ['wake', '動', '目を覚ます', 'wake up late', '遅く起きる', '', ''],
+      ['rain', '動', '雨が降る', 'it will rain tomorrow', '明日は雨が降るだろう', '', ''],
+      ['snow', '動', '雪が降る', 'it may snow tonight', '今夜は雪が降るかも', '', ''],
+      ['practice', '動', '〜を練習する', 'practice tennis', 'テニスを練習する', '', ''],
+      ['plan', '動', '〜を計画する', 'plan a party', 'パーティーを計画する', '', '']
+    ],
+    10: [
+      ['meet', '動', '〜に会う', 'meet my friend', '友達に会う', '', ''],
+      ['invite', '動', '〜を招待する', 'invite him to the party', '彼をパーティーに招く', '', ''],
+      ['thank', '動', '〜に感謝する', 'thank you very much', 'どうもありがとう', '', ''],
+      ['join', '動', '〜に参加する', 'join the music club', '音楽部に入る', '', ''],
+      ['share', '動', '〜を分け合う', 'share the cake', 'ケーキを分け合う', '', ''],
+      ['smile', '動', 'ほほえむ', 'smile at me', '私にほほえむ', '', ''],
+      ['laugh', '動', '笑う', 'laugh a lot', 'たくさん笑う', '', ''],
+      ['cry', '動', '泣く', 'cry at the end of the movie', '映画の最後で泣く', '', ''],
+      ['wish', '動', '〜を願う', 'wish for snow', '雪を願う', '', ''],
+      ['welcome', '動', '〜を歓迎する', 'welcome new students', '新入生を歓迎する', '', '']
+    ],
+    11: [
+      ['have', '動', '〜を持っている、食べる', 'have a dog', '犬を飼っている', '', ''],
+      ['do', '動', '〜をする', 'do my homework', '宿題をする', '', ''],
+      ['cut', '動', '〜を切る', 'cut the paper', '紙を切る', '', ''],
+      ['fix', '動', '〜を直す', 'fix the chair', 'いすを直す', '', ''],
+      ['catch', '動', '〜をつかまえる', 'catch a fish', '魚をつかまえる', '', ''],
+      ['throw', '動', '〜を投げる', 'throw the ball', 'ボールを投げる', '', ''],
+      ['jump', '動', '跳ぶ', 'jump into the pool', 'プールに飛びこむ', '', ''],
+      ['climb', '動', '〜に登る', 'climb a tree', '木に登る', '', ''],
+      ['borrow', '動', '〜を借りる', 'borrow a book', '本を借りる', '', ''],
+      ['lend', '動', '〜を貸す', 'lend me your eraser', '消しゴムを貸して', '', '']
+    ],
+    12: [
+      ['family', '名', '家族', 'a big family', '大家族', '', ''],
+      ['father', '名', '父', 'my father is a doctor', '父は医者です', '', ''],
+      ['mother', '名', '母', 'help my mother', '母を手伝う', '', ''],
+      ['brother', '名', '兄、弟', 'my little brother', '私の弟', '', ''],
+      ['sister', '名', '姉、妹', 'my big sister', '私の姉', '', ''],
+      ['grandfather', '名', '祖父', 'visit my grandfather', '祖父を訪ねる', '', ''],
+      ['grandmother', '名', '祖母', 'my grandmother lives in Nagano', '祖母は長野に住んでいる', '', ''],
+      ['friend', '名', '友達', 'my best friend', '親友', '', ''],
+      ['child', '名', '子ども', 'a child of five', '5歳の子ども', '', '複数形はchildren'],
+      ['people', '名', '人々', 'many people', 'たくさんの人々', '', '']
+    ],
+    13: [
+      ['school', '名', '学校', 'after school', '放課後', '', ''],
+      ['student', '名', '生徒、学生', 'a new student', '転校生', '', ''],
+      ['teacher', '名', '先生', 'an English teacher', '英語の先生', '', ''],
+      ['class', '名', '授業、クラス', 'in math class', '数学の授業で', '', ''],
+      ['classroom', '名', '教室', 'clean the classroom', '教室をそうじする', '', ''],
+      ['music', '名', '音楽', 'listen to music', '音楽を聞く', '', ''],
+      ['art', '名', '美術', 'an art museum', '美術館', '', ''],
+      ['math', '名', '数学', 'a math test', '数学のテスト', '', ''],
+      ['gym', '名', '体育館', 'play in the gym', '体育館で遊ぶ', '', ''],
+      ['club', '名', 'クラブ、部活', 'the tennis club', 'テニス部', '', '']
+    ],
+    14: [
+      ['house', '名', '家', 'a big house', '大きな家', '', ''],
+      ['room', '名', '部屋', 'my room', '私の部屋', '', ''],
+      ['kitchen', '名', '台所', 'in the kitchen', '台所で', '', ''],
+      ['window', '名', '窓', 'open the window', '窓を開ける', '', ''],
+      ['door', '名', 'ドア', 'close the door', 'ドアを閉める', '', ''],
+      ['table', '名', 'テーブル', 'on the table', 'テーブルの上に', '', ''],
+      ['chair', '名', 'いす', 'sit on the chair', 'いすにすわる', '', ''],
+      ['bed', '名', 'ベッド', 'go to bed', '寝る', '', ''],
+      ['bag', '名', 'かばん', 'a school bag', '通学かばん', '', ''],
+      ['computer', '名', 'コンピューター', 'use a computer', 'コンピューターを使う', '', '']
+    ],
+    15: [
+      ['park', '名', '公園', 'play in the park', '公園で遊ぶ', '', ''],
+      ['station', '名', '駅', 'near the station', '駅の近くに', '', ''],
+      ['store', '名', '店', 'a big store', '大きな店', '', ''],
+      ['hospital', '名', '病院', 'a hospital in the city', '市内の病院', '', ''],
+      ['library', '名', '図書館', 'go to the library', '図書館へ行く', '', ''],
+      ['museum', '名', '博物館、美術館', 'a science museum', '科学博物館', '', ''],
+      ['zoo', '名', '動物園', 'go to the zoo', '動物園へ行く', '', ''],
+      ['restaurant', '名', 'レストラン', 'eat at a restaurant', 'レストランで食べる', '', ''],
+      ['city', '名', '市、都市', 'a big city', '大都市', '', ''],
+      ['town', '名', '町', 'a small town', '小さな町', '', '']
+    ],
+    16: [
+      ['breakfast', '名', '朝食', 'have breakfast', '朝食をとる', 'break(破る)|fast(断食)', '夜の断食を破る食事'],
+      ['lunch', '名', '昼食', 'eat lunch', '昼食を食べる', '', ''],
+      ['dinner', '名', '夕食', 'after dinner', '夕食の後で', '', ''],
+      ['food', '名', '食べ物', 'Japanese food', '和食', '', ''],
+      ['water', '名', '水', 'a glass of water', 'コップ1杯の水', '', ''],
+      ['milk', '名', '牛乳', 'drink milk', '牛乳を飲む', '', ''],
+      ['juice', '名', 'ジュース', 'orange juice', 'オレンジジュース', '', ''],
+      ['rice', '名', 'ごはん、米', 'rice and miso soup', 'ごはんとみそ汁', '', ''],
+      ['cake', '名', 'ケーキ', 'a birthday cake', 'バースデーケーキ', '', ''],
+      ['sandwich', '名', 'サンドイッチ', 'make a sandwich', 'サンドイッチを作る', '', '']
+    ],
+    17: [
+      ['dog', '名', '犬', 'walk the dog', '犬を散歩させる', '', ''],
+      ['cat', '名', 'ねこ', 'a black cat', '黒いねこ', '', ''],
+      ['bird', '名', '鳥', 'a little bird', '小鳥', '', ''],
+      ['fish', '名', '魚', 'catch fish', '魚をとる', '', ''],
+      ['animal', '名', '動物', 'my favorite animal', '好きな動物', '', ''],
+      ['flower', '名', '花', 'beautiful flowers', 'きれいな花', '', ''],
+      ['tree', '名', '木', 'a tall tree', '高い木', '', ''],
+      ['sea', '名', '海', 'swim in the sea', '海で泳ぐ', '', ''],
+      ['mountain', '名', '山', 'climb a mountain', '山に登る', '', ''],
+      ['river', '名', '川', 'a long river', '長い川', '', '']
+    ],
+    18: [
+      ['sport', '名', 'スポーツ', 'my favorite sport', '好きなスポーツ', '', ''],
+      ['soccer', '名', 'サッカー', 'play soccer', 'サッカーをする', '', ''],
+      ['baseball', '名', '野球', 'a baseball game', '野球の試合', '', ''],
+      ['tennis', '名', 'テニス', 'play tennis', 'テニスをする', '', ''],
+      ['basketball', '名', 'バスケットボール', 'the basketball team', 'バスケ部', '', ''],
+      ['game', '名', '試合、ゲーム', 'win the game', '試合に勝つ', '', ''],
+      ['movie', '名', '映画', 'watch a movie', '映画を見る', '', ''],
+      ['song', '名', '歌', 'a popular song', '人気の歌', '', ''],
+      ['picture', '名', '絵、写真', 'take a picture', '写真を撮る', '', ''],
+      ['book', '名', '本', 'read a book', '本を読む', '', '']
+    ],
+    19: [
+      ['morning', '名', '朝、午前', 'in the morning', '朝に', '', ''],
+      ['afternoon', '名', '午後', 'in the afternoon', '午後に', '', ''],
+      ['evening', '名', '夕方、晩', 'this evening', '今晩', '', ''],
+      ['night', '名', '夜', 'at night', '夜に', '', 'ghは発音しない'],
+      ['week', '名', '週', 'next week', '来週', '', ''],
+      ['month', '名', '月', 'last month', '先月', '', ''],
+      ['year', '名', '年', 'every year', '毎年', '', ''],
+      ['summer', '名', '夏', 'summer vacation', '夏休み', '', ''],
+      ['winter', '名', '冬', 'in winter', '冬に', '', ''],
+      ['weekend', '名', '週末', 'on the weekend', '週末に', '', '']
+    ],
+    20: [
+      ['car', '名', '車', 'a red car', '赤い車', '', ''],
+      ['bus', '名', 'バス', 'take a bus', 'バスに乗る', '', ''],
+      ['train', '名', '電車', 'by train', '電車で', '', ''],
+      ['bike', '名', '自転車', 'ride a bike', '自転車に乗る', '', ''],
+      ['airplane', '名', '飛行機', 'by airplane', '飛行機で', '', ''],
+      ['ticket', '名', '切符、チケット', 'a train ticket', '電車の切符', '', ''],
+      ['money', '名', 'お金', 'save money', 'お金をためる', '', ''],
+      ['present', '名', 'プレゼント', 'a birthday present', '誕生日プレゼント', '', ''],
+      ['letter', '名', '手紙', 'write a letter', '手紙を書く', '', ''],
+      ['phone', '名', '電話', 'talk on the phone', '電話で話す', '', '']
+    ],
+    21: [
+      ['happy', '形', '幸せな、うれしい', 'a happy face', 'うれしそうな顔', '', ''],
+      ['sad', '形', '悲しい', 'feel sad', '悲しく感じる', '', ''],
+      ['hungry', '形', 'おなかがすいた', 'I am hungry', 'おなかがすいた', '', ''],
+      ['thirsty', '形', 'のどがかわいた', 'feel thirsty', 'のどがかわく', '', ''],
+      ['tired', '形', '疲れた', 'very tired', 'とても疲れた', '', ''],
+      ['busy', '形', '忙しい', 'busy with homework', '宿題で忙しい', '', ''],
+      ['free', '形', 'ひまな', 'free on Sunday', '日曜日はひまだ', '', ''],
+      ['sleepy', '形', 'ねむい', 'feel sleepy', 'ねむくなる', '', ''],
+      ['sick', '形', '病気の', 'sick in bed', '病気で寝ている', '', ''],
+      ['fine', '形', '元気な、晴れた', 'I am fine', '元気です', '', '']
+    ],
+    22: [
+      ['big', '形', '大きい', 'a big dog', '大きな犬', '', ''],
+      ['small', '形', '小さい', 'a small box', '小さな箱', '', ''],
+      ['long', '形', '長い', 'long hair', '長い髪', '', ''],
+      ['short', '形', '短い、背が低い', 'a short story', '短い物語', '', ''],
+      ['tall', '形', '背が高い', 'a tall boy', '背の高い少年', '', ''],
+      ['new', '形', '新しい', 'a new car', '新しい車', '', ''],
+      ['old', '形', '古い、年をとった', 'an old temple', '古い寺', '', ''],
+      ['young', '形', '若い', 'a young man', '若い男性', '', ''],
+      ['hot', '形', '暑い、熱い', 'a hot day', '暑い日', '', ''],
+      ['cold', '形', '寒い、冷たい', 'cold water', '冷たい水', '', '']
+    ],
+    23: [
+      ['good', '形', 'よい、上手な', 'a good idea', 'いい考え', '', ''],
+      ['bad', '形', '悪い', 'bad weather', '悪い天気', '', ''],
+      ['nice', '形', 'すてきな', 'a nice shirt', 'すてきなシャツ', '', ''],
+      ['beautiful', '形', '美しい', 'a beautiful flower', '美しい花', '', ''],
+      ['pretty', '形', 'かわいい、きれいな', 'a pretty dress', 'かわいいドレス', '', ''],
+      ['cute', '形', 'かわいい', 'a cute puppy', 'かわいい子犬', '', ''],
+      ['cool', '形', 'すずしい、かっこいい', 'a cool morning', 'すずしい朝', '', ''],
+      ['warm', '形', '暖かい', 'a warm room', '暖かい部屋', '', ''],
+      ['cloudy', '形', 'くもった', 'a cloudy day', 'くもりの日', '', ''],
+      ['sunny', '形', '晴れた', 'sunny and hot', '晴れて暑い', '', '']
+    ],
+    24: [
+      ['easy', '形', '簡単な', 'an easy question', '簡単な質問', '', ''],
+      ['difficult', '形', '難しい', 'a difficult test', '難しいテスト', '', ''],
+      ['interesting', '形', 'おもしろい、興味深い', 'an interesting book', 'おもしろい本', '', ''],
+      ['exciting', '形', 'わくわくさせる', 'an exciting game', 'わくわくする試合', '', ''],
+      ['popular', '形', '人気のある', 'popular with children', '子どもに人気がある', '', ''],
+      ['favorite', '形', '大好きな', 'my favorite color', '好きな色', '', ''],
+      ['famous', '形', '有名な', 'a famous singer', '有名な歌手', '', ''],
+      ['delicious', '形', 'とてもおいしい', 'a delicious pizza', 'おいしいピザ', '', ''],
+      ['expensive', '形', '高価な', 'an expensive watch', '高い腕時計', '', ''],
+      ['cheap', '形', '安い', 'a cheap ticket', '安いチケット', '', '']
+    ],
+    25: [
+      ['red', '形', '赤い', 'a red apple', '赤いりんご', '', ''],
+      ['blue', '形', '青い', 'a blue sky', '青い空', '', ''],
+      ['green', '形', '緑の', 'green tea', '緑茶', '', ''],
+      ['yellow', '形', '黄色い', 'a yellow hat', '黄色い帽子', '', ''],
+      ['white', '形', '白い', 'white snow', '白い雪', '', ''],
+      ['black', '形', '黒い', 'a black bag', '黒いかばん', '', ''],
+      ['first', '形', '最初の、1番目の', 'the first day', '初日', '', ''],
+      ['second', '形', '2番目の', 'the second floor', '2階', '', '名詞では「秒」'],
+      ['third', '形', '3番目の', 'the third grade', '3年生', '', ''],
+      ['same', '形', '同じ', 'the same class', '同じクラス', '', '']
+    ],
+    26: [
+      ['always', '副', 'いつも', 'always happy', 'いつも楽しそう', '', ''],
+      ['usually', '副', 'たいてい', 'usually get up at seven', 'たいてい7時に起きる', '', ''],
+      ['often', '副', 'よく', 'often play tennis', 'よくテニスをする', '', ''],
+      ['sometimes', '副', 'ときどき', 'sometimes cook', 'ときどき料理する', '', ''],
+      ['never', '副', '一度も〜ない', 'never late', '一度も遅れない', '', ''],
+      ['again', '副', 'もう一度', 'see you again', 'またね', '', ''],
+      ['also', '副', '〜もまた', 'also like cats', 'ねこも好き', '', ''],
+      ['too', '副', '〜も、〜すぎる', 'me too', '私も', '', ''],
+      ['very', '副', 'とても', 'very good', 'とても良い', '', ''],
+      ['well', '副', '上手に、よく', 'sing well', '上手に歌う', '', '']
+    ],
+    27: [
+      ['today', '副', '今日', 'busy today', '今日は忙しい', '', ''],
+      ['tomorrow', '副', '明日', 'see you tomorrow', 'また明日', '', ''],
+      ['yesterday', '副', '昨日', 'went there yesterday', '昨日そこへ行った', '', ''],
+      ['now', '副', '今', 'right now', '今すぐ', '', ''],
+      ['soon', '副', 'すぐに', 'come back soon', 'すぐ戻る', '', ''],
+      ['early', '副', '早く', 'get up early', '早起きする', '', ''],
+      ['late', '副', '遅く', 'come home late', '遅く帰宅する', '', ''],
+      ['here', '副', 'ここに', 'come here', 'ここに来て', '', ''],
+      ['there', '副', 'そこに', 'over there', 'あそこに', '', ''],
+      ['home', '副', '家へ', 'go home', '家に帰る', '', '']
+    ],
+    28: [
+      ['really', '副', '本当に', 'really like it', '本当に気に入っている', '', ''],
+      ['only', '副', 'ただ〜だけ', 'only ten yen', 'たった10円', '', ''],
+      ['together', '副', 'いっしょに', 'eat lunch together', 'いっしょに昼食を食べる', '', ''],
+      ['outside', '副', '外で', 'play outside', '外で遊ぶ', '', ''],
+      ['maybe', '副', 'たぶん', 'maybe next time', 'たぶん次の機会に', '', ''],
+      ['later', '副', '後で', 'see you later', 'また後で', '', ''],
+      ['ago', '副', '（今から）〜前に', 'two years ago', '2年前', '', ''],
+      ['still', '副', 'まだ', 'still sleeping', 'まだ寝ている', '', ''],
+      ['just', '副', 'ちょうど', 'just finished', 'ちょうど終わった', '', ''],
+      ['then', '副', 'そのとき、それから', 'see you then', 'じゃあその時に', '', '']
+    ],
+    29: [
+      ['under', '前', '〜の下に', 'under the desk', '机の下に', '', ''],
+      ['near', '前', '〜の近くに', 'near my house', '家の近くに', '', ''],
+      ['behind', '前', '〜の後ろに', 'behind the tree', '木の後ろに', '', ''],
+      ['between', '前', '〜の間に', 'between the two houses', '2つの家の間に', '', ''],
+      ['after', '前', '〜の後に', 'after lunch', '昼食の後で', '', ''],
+      ['before', '前', '〜の前に', 'before breakfast', '朝食の前に', '', ''],
+      ['from', '前', '〜から', 'come from Canada', 'カナダ出身だ', '', ''],
+      ['with', '前', '〜といっしょに', 'play with my dog', '犬と遊ぶ', '', ''],
+      ['about', '前', '〜について', 'talk about music', '音楽について話す', '', ''],
+      ['around', '前', '〜のまわりに', 'around the world', '世界中で', '', '']
+    ],
+    30: [
+      ['what', '疑', '何', 'what time is it', '何時ですか', '', ''],
+      ['when', '疑', 'いつ', 'when is your birthday', '誕生日はいつ', '', ''],
+      ['where', '疑', 'どこ', 'where do you live', 'どこに住んでいるの', '', ''],
+      ['which', '疑', 'どちら', 'which do you like', 'どちらが好き', '', ''],
+      ['who', '疑', 'だれ', 'who is that girl', 'あの女の子はだれ', '', ''],
+      ['whose', '疑', 'だれの', 'whose bag is this', 'これはだれのかばん', '', ''],
+      ['why', '疑', 'なぜ', 'why are you sad', 'なぜ悲しいの', '', ''],
+      ['how', '疑', 'どのように、どう', 'how are you', '元気ですか', '', ''],
+      ['because', '接', 'なぜなら', 'because I was sick', '病気だったので', '', ''],
+      ['but', '接', 'しかし', 'small but strong', '小さいけれど強い', '', '']
+    ]
+  };
+
+  /* =========================================================
+   * 2-E. 英検準2級 頻出 300語データベース（30ユニット × 10語）
+   * ========================================================= */
+  const UNIT_DEFS_GP2 = [
+    // 動詞 110語 (UNIT 1-11)
+    { id: 1, cat: 'verb', title: '重要動詞1: 気持ち・考え' },
+    { id: 2, cat: 'verb', title: '重要動詞2: 提案・説明・議論' },
+    { id: 3, cat: 'verb', title: '重要動詞3: 行事・参加・予定' },
+    { id: 4, cat: 'verb', title: '重要動詞4: 仕事・お金・配達' },
+    { id: 5, cat: 'verb', title: '重要動詞5: 増減・変化' },
+    { id: 6, cat: 'verb', title: '重要動詞6: 助ける・守る・与える' },
+    { id: 7, cat: 'verb', title: '重要動詞7: 調べる・発見する' },
+    { id: 8, cat: 'verb', title: '重要動詞8: 許可・依頼・ルール' },
+    { id: 9, cat: 'verb', title: '重要動詞9: 移動・通勤・旅' },
+    { id: 10, cat: 'verb', title: '重要動詞10: 体・けが・健康' },
+    { id: 11, cat: 'verb', title: '重要動詞11: 所属・状態・その他' },
+    // 名詞 90語 (UNIT 12-20)
+    { id: 12, cat: 'noun', title: '重要名詞1: 社会・地域・文化' },
+    { id: 13, cat: 'noun', title: '重要名詞2: 環境・自然・災害' },
+    { id: 14, cat: 'noun', title: '重要名詞3: 仕事・お店・経済' },
+    { id: 15, cat: 'noun', title: '重要名詞4: 科学・技術' },
+    { id: 16, cat: 'noun', title: '重要名詞5: 健康・医療・生活習慣' },
+    { id: 17, cat: 'noun', title: '重要名詞6: 学校・教育・能力' },
+    { id: 18, cat: 'noun', title: '重要名詞7: 暮らし・買い物' },
+    { id: 19, cat: 'noun', title: '重要名詞8: 人・人間関係' },
+    { id: 20, cat: 'noun', title: '重要名詞9: 意見・理由・目的' },
+    // 形容詞・副詞 80語 (UNIT 21-28)
+    { id: 21, cat: 'adj', title: '形容詞1: 便利・価値・性質' },
+    { id: 22, cat: 'adj', title: '形容詞2: 気持ち・態度' },
+    { id: 23, cat: 'adj', title: '形容詞3: 量・規模・頻度' },
+    { id: 24, cat: 'adj', title: '形容詞4: 社会・国・地域' },
+    { id: 25, cat: 'adj', title: '形容詞5: 時間・変化' },
+    { id: 26, cat: 'adj', title: '形容詞6: 評価・良し悪し' },
+    { id: 27, cat: 'adj', title: '副詞1: 程度・頻度・確実さ' },
+    { id: 28, cat: 'adj', title: '副詞2: 文と文をつなぐ' },
+    // 紛らわしい語 20語 (UNIT 29-30)
+    { id: 29, cat: 'mix', title: 'ひっかけ注意1: そっくりペア' },
+    { id: 30, cat: 'mix', title: 'ひっかけ注意2: 意外な意味の多義語' }
+  ];
+
+  const RAW_WORDS_GP2 = {
+    1: [
+      ['prefer', '動', '〜のほうを好む', 'prefer tea to coffee', 'コーヒーより紅茶が好き', 'pre(前に)|fer(運ぶ)', '先に前へ持ってくる＝優先する'],
+      ['suppose', '動', '〜だと思う', 'I suppose so', 'そうだと思う', '', ''],
+      ['realize', '動', '〜に気づく、実現する', 'realize the mistake', '間違いに気づく', '', ''],
+      ['imagine', '動', '〜を想像する', 'imagine the future', '未来を想像する', '', ''],
+      ['wonder', '動', '〜かなと思う', 'wonder why he left', 'なぜ彼が去ったのかと思う', '', ''],
+      ['doubt', '動', '〜を疑う', 'doubt the story', 'その話を疑う', '', 'bは発音しない'],
+      ['consider', '動', '〜をよく考える', 'consider the plan', '計画をよく考える', '', ''],
+      ['recognize', '動', '〜だとわかる、認める', 'recognize her voice', '彼女の声だとわかる', 're(再び)|cogn(知る)', 'もう一度見て知っていると気づく'],
+      ['regret', '動', '〜を後悔する', 'regret the decision', 'その決断を後悔する', '', ''],
+      ['admire', '動', '〜に感心する、あこがれる', 'admire his courage', '彼の勇気に感心する', '', '']
+    ],
+    2: [
+      ['suggest', '動', '〜を提案する', 'suggest a new idea', '新しい案を提案する', '', ''],
+      ['recommend', '動', '〜をすすめる', 'recommend this book', 'この本をすすめる', '', ''],
+      ['mention', '動', '〜について触れる', 'mention the problem', 'その問題に触れる', '', ''],
+      ['discuss', '動', '〜について話し合う', 'discuss the plan', '計画について話し合う', '', 'aboutは不要'],
+      ['complain', '動', '不満を言う', 'complain about the noise', '騒音に文句を言う', '', ''],
+      ['apologize', '動', '謝る', 'apologize for being late', '遅れたことを謝る', '', ''],
+      ['announce', '動', '〜を発表する', 'announce the winner', '優勝者を発表する', '', ''],
+      ['explain', '動', '〜を説明する', 'explain the reason', '理由を説明する', 'ex(外へ)|plain(平らな)', '平らに広げて分かりやすくする'],
+      ['persuade', '動', '〜を説得する', 'persuade my parents', '両親を説得する', '', ''],
+      ['argue', '動', '言い争う、主張する', 'argue with my brother', '兄と言い争う', '', '']
+    ],
+    3: [
+      ['attend', '動', '〜に出席する', 'attend the meeting', '会議に出席する', '', ''],
+      ['participate', '動', '参加する', 'participate in the event', 'イベントに参加する', '', ''],
+      ['celebrate', '動', '〜を祝う', 'celebrate her birthday', '彼女の誕生日を祝う', '', ''],
+      ['organize', '動', '〜を企画する、整理する', 'organize a party', 'パーティーを企画する', '', ''],
+      ['gather', '動', '集まる、〜を集める', 'gather in the hall', 'ホールに集まる', '', ''],
+      ['perform', '動', '〜を演じる、演奏する', 'perform on stage', '舞台で演じる', '', ''],
+      ['compete', '動', '競う', 'compete in the tournament', '大会で競う', '', ''],
+      ['cancel', '動', '〜を中止する', 'cancel the game', '試合を中止する', '', ''],
+      ['delay', '動', '〜を遅らせる', 'delay the flight', '便を遅らせる', '', ''],
+      ['postpone', '動', '〜を延期する', 'postpone the trip', '旅行を延期する', 'post(後に)|pone(置く)', '後ろに置き直す＝延期']
+    ],
+    4: [
+      ['earn', '動', '〜をかせぐ', 'earn a living', '生計を立てる', '', ''],
+      ['hire', '動', '〜を雇う', 'hire new workers', '新しい従業員を雇う', '', ''],
+      ['employ', '動', '〜を雇用する', 'employ fifty people', '50人を雇用する', '', ''],
+      ['deliver', '動', '〜を配達する', 'deliver the package', '荷物を配達する', '', ''],
+      ['produce', '動', '〜を生産する', 'produce cars', '車を生産する', 'pro(前へ)|duce(導く)', '前へ導き出して作る'],
+      ['supply', '動', '〜を供給する', 'supply fresh water', '新鮮な水を供給する', '', ''],
+      ['rent', '動', '〜を借りる、貸す', 'rent an apartment', 'アパートを借りる', '', ''],
+      ['afford', '動', '〜する余裕がある', 'cannot afford a new car', '新車を買う余裕がない', '', ''],
+      ['purchase', '動', '〜を購入する', 'purchase a ticket online', 'ネットでチケットを購入する', '', ''],
+      ['charge', '動', '（料金を）請求する、充電する', 'charge my phone', 'スマホを充電する', '', '']
+    ],
+    5: [
+      ['increase', '動', '増える、〜を増やす', 'increase the number', '数を増やす', '', ''],
+      ['decrease', '動', '減る、〜を減らす', 'decrease by ten percent', '10%減る', '', ''],
+      ['reduce', '動', '〜を減らす', 'reduce waste', 'ごみを減らす', 're(後ろへ)|duce(導く)', '後ろへ引き戻して小さくする'],
+      ['expand', '動', '〜を広げる、拡大する', 'expand the business', '事業を拡大する', '', ''],
+      ['develop', '動', '〜を発達させる、開発する', 'develop new skills', '新しい技能を伸ばす', '', ''],
+      ['improve', '動', '〜を改善する', 'improve the service', 'サービスを改善する', '', ''],
+      ['shrink', '動', '縮む', 'shrink in the wash', '洗濯で縮む', '', ''],
+      ['disappear', '動', '消える', 'disappear from sight', '見えなくなる', 'dis(反対)|appear(現れる)', '「現れる」の反対'],
+      ['replace', '動', '〜を取り替える', 'replace the battery', '電池を取り替える', 're(再び)|place(置く)', '別のものを置き直す'],
+      ['remain', '動', '〜のままである、残る', 'remain silent', '黙ったままでいる', '', '']
+    ],
+    6: [
+      ['rescue', '動', '〜を救助する', 'rescue the cat', 'ねこを救助する', '', ''],
+      ['protect', '動', '〜を守る', 'protect wild animals', '野生動物を守る', 'pro(前に)|tect(覆う)', '前に立って覆い守る'],
+      ['prevent', '動', '〜を防ぐ', 'prevent accidents', '事故を防ぐ', 'pre(前に)|vent(来る)', '来る前に立ちふさがる'],
+      ['avoid', '動', '〜を避ける', 'avoid crowded places', '混雑した場所を避ける', '', ''],
+      ['provide', '動', '〜を提供する', 'provide free meals', '無料の食事を提供する', 'pro(前もって)|vide(見る)', '先を見て用意しておく'],
+      ['offer', '動', '〜を申し出る、提供する', 'offer help', '手助けを申し出る', '', ''],
+      ['donate', '動', '〜を寄付する', 'donate money', 'お金を寄付する', '', ''],
+      ['support', '動', '〜を支える', 'support local farmers', '地元の農家を支える', 'sup(下から)|port(運ぶ)', '下から持ち上げて支える'],
+      ['treat', '動', '〜を扱う、治療する', 'treat animals kindly', '動物を優しく扱う', '', ''],
+      ['cure', '動', '〜を治す', 'cure the disease', '病気を治す', '', '']
+    ],
+    7: [
+      ['research', '動', '〜を研究する', 'research the history', '歴史を研究する', '', ''],
+      ['discover', '動', '〜を発見する', 'discover a new star', '新しい星を発見する', 'dis(取り除く)|cover(覆い)', '覆いを取って見つけ出す'],
+      ['explore', '動', '〜を探検する', 'explore the island', '島を探検する', '', ''],
+      ['invent', '動', '〜を発明する', 'invent a robot', 'ロボットを発明する', '', ''],
+      ['notice', '動', '〜に気づく', 'notice the change', '変化に気づく', '', ''],
+      ['observe', '動', '〜を観察する', 'observe the stars', '星を観察する', '', ''],
+      ['solve', '動', '〜を解決する', 'solve the problem', '問題を解決する', '', ''],
+      ['compare', '動', '〜を比べる', 'compare the prices', '値段を比べる', '', ''],
+      ['measure', '動', '〜を測る', 'measure the room', '部屋の広さを測る', '', ''],
+      ['translate', '動', '〜を翻訳する', 'translate into English', '英語に訳す', '', '']
+    ],
+    8: [
+      ['allow', '動', '〜を許す', 'allow us to go', '私たちが行くのを許す', '', ''],
+      ['permit', '動', '〜を許可する', 'permit smoking', '喫煙を許可する', '', ''],
+      ['require', '動', '〜を必要とする', 'require a passport', 'パスポートが必要だ', '', ''],
+      ['request', '動', '〜を求める、頼む', 'request more information', 'さらに情報を求める', '', ''],
+      ['accept', '動', '〜を受け入れる', 'accept the offer', '申し出を受け入れる', '', ''],
+      ['refuse', '動', '〜を断る', 'refuse to answer', '答えるのを拒む', '', ''],
+      ['admit', '動', '〜を認める', 'admit the mistake', '誤りを認める', '', ''],
+      ['obey', '動', '〜に従う', 'obey the rules', '規則に従う', '', ''],
+      ['follow', '動', '〜に従う、ついていく', 'follow the instructions', '指示に従う', '', ''],
+      ['ignore', '動', '〜を無視する', 'ignore the warning', '警告を無視する', '', '']
+    ],
+    9: [
+      ['depart', '動', '出発する', 'depart from Narita', '成田を出発する', '', ''],
+      ['board', '動', '〜に乗り込む', 'board the plane', '飛行機に乗り込む', '', ''],
+      ['transfer', '動', '乗り換える、移す', 'transfer at Shinjuku', '新宿で乗り換える', 'trans(越えて)|fer(運ぶ)', '別の場所へ運び移す'],
+      ['commute', '動', '通勤する、通学する', 'commute by train', '電車で通勤する', '', ''],
+      ['guide', '動', '〜を案内する', 'guide the tourists', '観光客を案内する', '', ''],
+      ['lead', '動', '〜を導く', 'lead the team', 'チームを率いる', '', ''],
+      ['pass', '動', '〜に合格する、通り過ぎる', 'pass the exam', '試験に合格する', '', ''],
+      ['escape', '動', '逃げる', 'escape from the fire', '火事から逃げる', '', ''],
+      ['wander', '動', 'ぶらぶら歩く', 'wander around the town', '町をぶらつく', '', 'wonder(〜かなと思う)と区別'],
+      ['approach', '動', '〜に近づく', 'approach the station', '駅に近づく', '', '']
+    ],
+    10: [
+      ['recover', '動', '回復する', 'recover from a cold', '風邪から回復する', '', ''],
+      ['injure', '動', '〜をけがさせる', 'injure my knee', 'ひざをけがする', '', ''],
+      ['hurt', '動', '〜を傷つける、痛む', 'hurt my back', '腰を痛める', '', ''],
+      ['suffer', '動', '苦しむ', 'suffer from a headache', '頭痛に苦しむ', '', ''],
+      ['sweat', '動', '汗をかく', 'sweat a lot', 'たくさん汗をかく', '', ''],
+      ['cough', '動', 'せきをする', 'cough all night', '一晩中せきをする', '', ''],
+      ['sneeze', '動', 'くしゃみをする', 'sneeze loudly', '大きなくしゃみをする', '', ''],
+      ['stretch', '動', '〜を伸ばす、ストレッチする', 'stretch my legs', '脚を伸ばす', '', ''],
+      ['swallow', '動', '〜を飲み込む', 'swallow the pill', '錠剤を飲み込む', '', ''],
+      ['shake', '動', '〜を振る、震える', 'shake hands', '握手する', '', '']
+    ],
+    11: [
+      ['belong', '動', '所属する', 'belong to the soccer club', 'サッカー部に所属する', '', ''],
+      ['contain', '動', '〜を含む', 'contain sugar', '砂糖を含む', '', ''],
+      ['depend', '動', '頼る、〜次第である', 'depend on the weather', '天気次第だ', 'de(下に)|pend(ぶら下がる)', '下にぶら下がって頼る'],
+      ['include', '動', '〜を含める', 'include tax', '税込みである', '', ''],
+      ['exist', '動', '存在する', 'still exist today', '今も存在する', '', ''],
+      ['matter', '動', '重要である', 'it does not matter', 'それは問題ではない', '', '名詞では「問題・事柄」'],
+      ['fit', '動', '（サイズが）合う', 'fit me well', '私にぴったり合う', '', ''],
+      ['suit', '動', '〜に似合う、都合が良い', 'suit you well', 'あなたによく似合う', '', ''],
+      ['waste', '動', '〜を無駄にする', 'waste time', '時間を無駄にする', '', ''],
+      ['recycle', '動', '〜をリサイクルする', 'recycle plastic bottles', 'ペットボトルをリサイクルする', 're(再び)|cycle(循環)', 'もう一度めぐらせて使う']
+    ],
+    12: [
+      ['community', '名', '地域社会', 'the local community', '地域社会', '', ''],
+      ['society', '名', '社会', 'modern society', '現代社会', '', ''],
+      ['citizen', '名', '市民', 'senior citizens', '高齢者', '', ''],
+      ['government', '名', '政府', 'the Japanese government', '日本政府', '', ''],
+      ['population', '名', '人口', 'a large population', '多くの人口', '', ''],
+      ['culture', '名', '文化', 'Japanese culture', '日本文化', '', ''],
+      ['tradition', '名', '伝統', 'an old tradition', '古い伝統', '', ''],
+      ['custom', '名', '習慣、風習', 'a local custom', '地元の風習', '', ''],
+      ['generation', '名', '世代', 'the next generation', '次の世代', '', ''],
+      ['region', '名', '地域、地方', 'the northern region', '北部地域', '', '']
+    ],
+    13: [
+      ['environment', '名', '環境', 'protect the environment', '環境を守る', '', ''],
+      ['pollution', '名', '汚染', 'air pollution', '大気汚染', '', ''],
+      ['resource', '名', '資源', 'natural resources', '天然資源', '', ''],
+      ['climate', '名', '気候', 'climate change', '気候変動', '', ''],
+      ['temperature', '名', '温度、気温', 'a high temperature', '高い気温', '', ''],
+      ['earthquake', '名', '地震', 'a big earthquake', '大地震', '', ''],
+      ['disaster', '名', '災害', 'a natural disaster', '自然災害', '', ''],
+      ['wildlife', '名', '野生生物', 'protect wildlife', '野生生物を守る', '', ''],
+      ['garbage', '名', 'ごみ', 'take out the garbage', 'ごみを出す', '', ''],
+      ['energy', '名', 'エネルギー', 'solar energy', '太陽エネルギー', '', '']
+    ],
+    14: [
+      ['career', '名', '職業、経歴', 'a career in music', '音楽の道', '', ''],
+      ['salary', '名', '給料', 'a high salary', '高い給料', '', ''],
+      ['customer', '名', '客', 'a regular customer', '常連客', '', ''],
+      ['product', '名', '製品', 'a new product', '新製品', '', ''],
+      ['service', '名', 'サービス', 'good service', '良いサービス', '', ''],
+      ['industry', '名', '産業', 'the car industry', '自動車産業', '', ''],
+      ['advertisement', '名', '広告', 'a TV advertisement', 'テレビ広告', '', ''],
+      ['budget', '名', '予算', 'a small budget', '少ない予算', '', ''],
+      ['staff', '名', 'スタッフ、職員', 'hotel staff', 'ホテルの従業員', '', ''],
+      ['interview', '名', '面接、インタビュー', 'a job interview', '就職の面接', 'inter(間で)|view(見る)', 'お互いの間で見合う']
+    ],
+    15: [
+      ['technology', '名', '科学技術', 'modern technology', '現代の科学技術', '', ''],
+      ['device', '名', '装置、機器', 'an electronic device', '電子機器', '', ''],
+      ['invention', '名', '発明', 'a great invention', '偉大な発明', '', ''],
+      ['robot', '名', 'ロボット', 'build a robot', 'ロボットを作る', '', ''],
+      ['data', '名', 'データ', 'collect data', 'データを集める', '', ''],
+      ['experiment', '名', '実験', 'do an experiment', '実験をする', '', ''],
+      ['laboratory', '名', '実験室、研究所', 'a science laboratory', '理科実験室', 'labor(働く)|atory(場所)', '働いて研究する場所'],
+      ['method', '名', '方法', 'a new method', '新しい方法', '', ''],
+      ['software', '名', 'ソフトウェア', 'install the software', 'ソフトをインストールする', '', ''],
+      ['battery', '名', '電池', 'the battery is low', '電池が少ない', '', '']
+    ],
+    16: [
+      ['patient', '名', '患者', 'a patient in the hospital', '入院患者', '', '形容詞では「我慢強い」'],
+      ['symptom', '名', '症状', 'cold symptoms', '風邪の症状', '', ''],
+      ['injury', '名', 'けが', 'a serious injury', '大けが', '', ''],
+      ['treatment', '名', '治療', 'medical treatment', '医療', '', ''],
+      ['illness', '名', '病気', 'a serious illness', '重い病気', '', ''],
+      ['diet', '名', '食事、ダイエット', 'a healthy diet', '健康的な食生活', '', ''],
+      ['nutrition', '名', '栄養', 'good nutrition', '十分な栄養', '', ''],
+      ['habit', '名', '習慣、くせ', 'a good habit', '良い習慣', '', ''],
+      ['stress', '名', 'ストレス', 'reduce stress', 'ストレスを減らす', '', ''],
+      ['appointment', '名', '（面会の）約束、予約', 'a dentist appointment', '歯医者の予約', '', '']
+    ],
+    17: [
+      ['education', '名', '教育', 'higher education', '高等教育', '', ''],
+      ['knowledge', '名', '知識', 'basic knowledge', '基礎知識', '', ''],
+      ['skill', '名', '技能、スキル', 'communication skills', 'コミュニケーション能力', '', ''],
+      ['ability', '名', '能力', 'the ability to swim', '泳ぐ能力', '', ''],
+      ['experience', '名', '経験', 'work experience', '職務経験', '', ''],
+      ['lecture', '名', '講義', 'attend a lecture', '講義に出る', '', ''],
+      ['scholarship', '名', '奨学金', 'win a scholarship', '奨学金を得る', '', ''],
+      ['semester', '名', '学期', 'the spring semester', '春学期', '', ''],
+      ['assignment', '名', '課題', 'finish the assignment', '課題を終える', '', ''],
+      ['presentation', '名', '発表', 'give a presentation', '発表をする', '', '']
+    ],
+    18: [
+      ['neighborhood', '名', '近所、地域', 'a quiet neighborhood', '静かな地域', '', ''],
+      ['apartment', '名', 'アパート、マンション', 'a small apartment', '小さなアパート', '', ''],
+      ['furniture', '名', '家具', 'new furniture', '新しい家具', '', '数えられない名詞'],
+      ['grocery', '名', '食料品（店）', 'a grocery store', '食料品店', '', ''],
+      ['receipt', '名', 'レシート、領収書', 'keep the receipt', 'レシートをとっておく', '', 'pは発音しない'],
+      ['discount', '名', '割引', 'a student discount', '学割', '', ''],
+      ['delivery', '名', '配達', 'free delivery', '送料無料', '', ''],
+      ['package', '名', '小包', 'send a package', '小包を送る', '', ''],
+      ['laundry', '名', '洗濯物', 'do the laundry', '洗濯をする', '', ''],
+      ['garage', '名', 'ガレージ、車庫', 'park in the garage', '車庫に車を止める', '', '']
+    ],
+    19: [
+      ['relationship', '名', '関係', 'a good relationship', '良好な関係', '', ''],
+      ['colleague', '名', '同僚', 'my colleague at work', '職場の同僚', '', ''],
+      ['stranger', '名', '見知らぬ人', 'talk to a stranger', '知らない人に話しかける', '', ''],
+      ['partner', '名', '相手、パートナー', 'a business partner', '仕事上のパートナー', '', ''],
+      ['audience', '名', '観客、聴衆', 'a large audience', '大勢の観客', 'audi(聞く)|ence(こと)', '聞く人たち'],
+      ['passenger', '名', '乗客', 'train passengers', '電車の乗客', '', ''],
+      ['resident', '名', '住民', 'local residents', '地元の住民', '', ''],
+      ['tourist', '名', '観光客', 'foreign tourists', '外国人観光客', '', ''],
+      ['expert', '名', '専門家', 'a computer expert', 'コンピューターの専門家', '', ''],
+      ['volunteer', '名', 'ボランティア', 'work as a volunteer', 'ボランティアとして働く', '', '']
+    ],
+    20: [
+      ['opinion', '名', '意見', 'in my opinion', '私の意見では', '', ''],
+      ['reason', '名', '理由', 'for this reason', 'この理由で', '', ''],
+      ['purpose', '名', '目的', 'the purpose of the trip', '旅行の目的', '', ''],
+      ['advantage', '名', '利点', 'a big advantage', '大きな利点', '', ''],
+      ['disadvantage', '名', '不利な点', 'the disadvantages of city life', '都会暮らしの欠点', 'dis(反対)|advantage(利点)', '「利点」の反対'],
+      ['benefit', '名', '利益、恩恵', 'the benefits of exercise', '運動の効用', 'bene(良い)|fit(行う)', '良いことをもたらす'],
+      ['effort', '名', '努力', 'make an effort', '努力する', '', ''],
+      ['goal', '名', '目標', 'reach my goal', '目標を達成する', '', ''],
+      ['chance', '名', '機会、可能性', 'a good chance', '良い機会', '', ''],
+      ['attitude', '名', '態度', 'a positive attitude', '前向きな態度', '', '']
+    ],
+    21: [
+      ['convenient', '形', '便利な', 'a convenient place', '便利な場所', '', ''],
+      ['comfortable', '形', '快適な', 'a comfortable chair', '座り心地のいいいす', '', ''],
+      ['valuable', '形', '貴重な', 'valuable information', '貴重な情報', '', ''],
+      ['available', '形', '利用できる、手が空いている', 'available online', 'ネットで利用できる', '', ''],
+      ['reasonable', '形', '手ごろな、筋の通った', 'a reasonable price', '手ごろな値段', '', ''],
+      ['ordinary', '形', '普通の', 'ordinary people', '普通の人々', '', ''],
+      ['typical', '形', '典型的な', 'a typical Japanese breakfast', '典型的な和朝食', '', ''],
+      ['unique', '形', '独特の', 'a unique design', '独特のデザイン', '', ''],
+      ['traditional', '形', '伝統的な', 'traditional music', '伝統音楽', '', ''],
+      ['local', '形', '地元の', 'a local newspaper', '地元の新聞', '', '']
+    ],
+    22: [
+      ['anxious', '形', '心配して', 'anxious about the result', '結果を心配して', '', ''],
+      ['confident', '形', '自信のある', 'confident in my English', '英語に自信がある', '', ''],
+      ['curious', '形', '好奇心の強い', 'a curious child', '好奇心旺盛な子', '', ''],
+      ['grateful', '形', '感謝している', 'grateful for your help', '手助けに感謝している', '', ''],
+      ['disappointed', '形', 'がっかりした', 'disappointed with the result', '結果にがっかりした', '', ''],
+      ['embarrassed', '形', '恥ずかしい', 'feel embarrassed', '恥ずかしく思う', '', ''],
+      ['satisfied', '形', '満足した', 'satisfied with the service', 'サービスに満足した', '', ''],
+      ['upset', '形', '動揺した、腹を立てた', 'upset about the news', 'その知らせに動揺した', '', ''],
+      ['serious', '形', '真剣な、深刻な', 'a serious problem', '深刻な問題', '', ''],
+      ['calm', '形', '落ち着いた', 'stay calm', '落ち着いている', '', 'lは発音しない']
+    ],
+    23: [
+      ['enormous', '形', '巨大な', 'an enormous amount', '膨大な量', '', ''],
+      ['extra', '形', '余分の', 'an extra charge', '追加料金', '', ''],
+      ['entire', '形', '全体の', 'the entire world', '全世界', '', ''],
+      ['whole', '形', '全部の', 'the whole day', '丸一日', '', 'wは発音しない'],
+      ['average', '形', '平均の', 'the average age', '平均年齢', '', ''],
+      ['total', '形', '合計の', 'the total cost', '費用の合計', '', ''],
+      ['major', '形', '主要な', 'a major city', '主要都市', '', ''],
+      ['minor', '形', '小さい方の、重要でない', 'a minor problem', 'ささいな問題', '', ''],
+      ['rare', '形', 'まれな', 'a rare bird', '珍しい鳥', '', ''],
+      ['common', '形', '共通の、よくある', 'a common mistake', 'よくある間違い', '', '']
+    ],
+    24: [
+      ['international', '形', '国際的な', 'an international airport', '国際空港', 'inter(間の)|national(国の)', '国と国の間の'],
+      ['foreign', '形', '外国の', 'a foreign language', '外国語', '', 'gは発音しない'],
+      ['public', '形', '公共の', 'public transportation', '公共交通機関', '', ''],
+      ['private', '形', '私的な、私立の', 'a private school', '私立学校', '', ''],
+      ['national', '形', '国の', 'a national park', '国立公園', '', ''],
+      ['global', '形', '世界的な', 'global warming', '地球温暖化', '', ''],
+      ['social', '形', '社会の', 'social media', 'SNS', '', ''],
+      ['official', '形', '公式の', 'the official website', '公式サイト', '', ''],
+      ['domestic', '形', '国内の', 'a domestic flight', '国内線', '', ''],
+      ['rural', '形', '田舎の', 'a rural area', '田舎の地域', '', '']
+    ],
+    25: [
+      ['recent', '形', '最近の', 'recent news', '最近のニュース', '', ''],
+      ['current', '形', '現在の', 'the current situation', '現在の状況', '', ''],
+      ['previous', '形', '前の', 'the previous day', '前日', '', ''],
+      ['frequent', '形', 'よく起こる', 'frequent visits', 'たびたびの訪問', '', ''],
+      ['sudden', '形', '突然の', 'a sudden change', '突然の変化', '', ''],
+      ['temporary', '形', '一時的な', 'a temporary job', '一時的な仕事', '', ''],
+      ['permanent', '形', '永続的な', 'a permanent home', '終の住みか', '', ''],
+      ['gradual', '形', '徐々の', 'a gradual increase', '緩やかな増加', '', ''],
+      ['instant', '形', '即座の', 'instant noodles', 'インスタント麺', '', ''],
+      ['regular', '形', '定期的な、通常の', 'regular exercise', '定期的な運動', '', '']
+    ],
+    26: [
+      ['positive', '形', '前向きな、肯定的な', 'a positive effect', '良い影響', '', ''],
+      ['negative', '形', '否定的な、悪い', 'a negative effect', '悪い影響', '', ''],
+      ['harmful', '形', '有害な', 'harmful to your health', '健康に有害な', '', ''],
+      ['healthy', '形', '健康的な', 'a healthy lifestyle', '健康的な生活習慣', '', ''],
+      ['effective', '形', '効果的な', 'an effective way', '効果的な方法', '', ''],
+      ['accurate', '形', '正確な', 'accurate information', '正確な情報', '', ''],
+      ['correct', '形', '正しい', 'the correct answer', '正解', '', ''],
+      ['proper', '形', '適切な', 'proper clothes', 'ふさわしい服装', '', ''],
+      ['suitable', '形', '適した', 'suitable for children', '子ども向けの', '', ''],
+      ['essential', '形', '不可欠な', 'essential for life', '生きるのに不可欠な', '', '']
+    ],
+    27: [
+      ['actually', '副', '実は', 'actually quite easy', '実はかなり簡単', '', ''],
+      ['probably', '副', 'おそらく', 'probably rain', 'おそらく雨が降る', '', ''],
+      ['recently', '副', '最近', 'recently moved here', '最近ここへ引っ越した', '', ''],
+      ['nearly', '副', 'ほとんど', 'nearly ten years', '10年近く', '', ''],
+      ['rarely', '副', 'めったに〜ない', 'rarely eat meat', 'めったに肉を食べない', '', ''],
+      ['hardly', '副', 'ほとんど〜ない', 'hardly sleep', 'ほとんど眠れない', '', 'hard(熱心に)と区別'],
+      ['gradually', '副', '徐々に', 'gradually improve', '徐々に良くなる', '', ''],
+      ['immediately', '副', 'すぐに', 'leave immediately', 'すぐに出発する', '', ''],
+      ['completely', '副', '完全に', 'completely different', 'まったく違う', '', ''],
+      ['exactly', '副', 'ちょうど、正確に', 'exactly the same', 'まったく同じ', '', '']
+    ],
+    28: [
+      ['therefore', '副', 'したがって', 'and therefore cheaper', 'したがってより安い', '', ''],
+      ['otherwise', '副', 'さもないと', 'hurry, otherwise you will miss it', '急いで、さもないと乗り遅れる', '', ''],
+      ['moreover', '副', 'さらに', 'moreover, it is cheap', 'さらに、安い', '', ''],
+      ['besides', '副', 'そのうえ', 'besides, it is too late', 'そのうえ、もう遅すぎる', '', ''],
+      ['anyway', '副', 'とにかく', 'thanks anyway', 'とにかくありがとう', '', ''],
+      ['meanwhile', '副', 'その間に', 'meanwhile, I will cook', 'その間に料理しておく', '', ''],
+      ['eventually', '副', '最終的に', 'eventually succeed', 'ついに成功する', '', ''],
+      ['unfortunately', '副', '残念ながら', 'unfortunately, it rained', '残念ながら雨が降った', '', ''],
+      ['fortunately', '副', '幸運にも', 'fortunately, nobody was hurt', '幸い、誰もけがをしなかった', '', ''],
+      ['nowadays', '副', '近ごろは', 'nowadays many people', '近ごろは多くの人が', '', '']
+    ],
+    29: [
+      ['affect', '動', '〜に影響を与える', 'affect your sleep', '睡眠に影響する', '', '名詞effect(影響)と区別'],
+      ['effect', '名', '影響、効果', 'a side effect', '副作用', '', '動詞affect(影響する)と区別'],
+      ['lose', '動', '〜を失う、負ける', 'lose weight', '体重を減らす', '', 'loose(ゆるい)と区別'],
+      ['loose', '形', 'ゆるい', 'loose pants', 'ゆるいズボン', '', 'lose(失う)と区別'],
+      ['lie', '動', '横になる、うそをつく', 'lie on the bed', 'ベッドに横になる', '', 'lay(〜を横たえる)と区別'],
+      ['lay', '動', '〜を置く、横たえる', 'lay the baby on the bed', '赤ちゃんをベッドに寝かせる', '', 'lie(横になる)の過去形もlay'],
+      ['rise', '動', '上がる', 'prices rise', '物価が上がる', '', '目的語なし。raiseと区別'],
+      ['raise', '動', '〜を上げる、育てる', 'raise your hand', '手を挙げる', '', '目的語あり。riseと区別'],
+      ['desert', '名', '砂漠', 'the Sahara Desert', 'サハラ砂漠', '', 'dessert(デザート)と区別'],
+      ['dessert', '名', 'デザート', 'cake for dessert', 'デザートのケーキ', '', 'desert(砂漠)と区別']
+    ],
+    30: [
+      ['book', '動', '〜を予約する', 'book a hotel room', 'ホテルの部屋を予約する', '', '名詞では「本」'],
+      ['fine', '名', '罰金', 'pay a fine', '罰金を払う', '', '形容詞では「元気な・晴れた」'],
+      ['last', '動', '続く', 'last for two hours', '2時間続く', '', '形容詞では「最後の」'],
+      ['run', '動', '〜を経営する', 'run a small restaurant', '小さな店を経営する', '', '基本は「走る」'],
+      ['save', '動', '〜を節約する', 'save energy', 'エネルギーを節約する', '', '「救う・ためる」の意味も'],
+      ['mean', '動', '〜を意味する', 'what does it mean', 'それはどういう意味', '', '形容詞では「意地悪な」'],
+      ['miss', '動', '〜がいなくて寂しい、乗り遅れる', 'miss the bus', 'バスに乗り遅れる', '', ''],
+      ['present', '形', '出席している、現在の', 'present at the meeting', '会議に出席している', '', '名詞では「贈り物」'],
+      ['right', '名', '権利', 'human rights', '人権', '', '「右・正しい」の意味も'],
+      ['order', '名', '順番、命令', 'in alphabetical order', 'アルファベット順に', '', '動詞では「注文する」']
+    ]
+  };
+
+  /* =========================================================
+   * 2-C. 級の定義（4級・3級・準2級・2級は別ゲーム扱い：記録・進捗を級ごとに保存）
+   *      rankNeed: ENGLISH LEVEL 各ランクに必要な習得率（配列の長さ＝その級で届く段階数）
+   *      4級→TRAVELER / 3級→BUSINESS PRO / 準2級→NEAR NATIVE /
+   *      2級→NATIVE SPEAKER、全300語習得で MASTER
+   * ========================================================= */
+  const GRADE_ORDER = ['g4', 'g3', 'gp2', 'g2'];
   const GRADES = {
-    g2: {
-      id: 'g2', label: '英検2級', badge: 'EIKEN 2', coreLabel: '合格コア',
-      units: UNIT_DEFS_G2, raw: RAW_WORDS_G2, idPrefix: 'u',
-      cats: { verb: '動詞', noun: '名詞', adj: '形容詞・副詞', mix: '紛らわしい語' },
-      rankNeed: [0, 0.03, 0.10, 0.22, 0.38, 0.55, 0.75, 0.95]
+    g4: {
+      id: 'g4', label: '英検4級', badge: 'EIKEN 4', coreLabel: '頻出',
+      units: UNIT_DEFS_G4, raw: RAW_WORDS_G4, idPrefix: 'g4u',
+      cats: { verb: '動詞', noun: '名詞', adj: '形容詞・副詞', mix: '前置詞・疑問詞' },
+      rankNeed: [0, 0.05, 0.20, 0.45, 0.80]
     },
     g3: {
       id: 'g3', label: '英検3級', badge: 'EIKEN 3', coreLabel: '頻出',
       units: UNIT_DEFS_G3, raw: RAW_WORDS_G3, idPrefix: 'g3u',
       cats: { verb: '動詞', noun: '名詞', adj: '形容詞・副詞', mix: '前置詞・接続詞' },
-      rankNeed: [0, 0.05, 0.15, 0.30, 0.50, 0.72, 1.00]
+      rankNeed: [0, 0.05, 0.15, 0.30, 0.55, 0.85]
+    },
+    gp2: {
+      id: 'gp2', label: '英検準2級', badge: 'EIKEN PRE-2', coreLabel: '頻出',
+      units: UNIT_DEFS_GP2, raw: RAW_WORDS_GP2, idPrefix: 'gp2u',
+      cats: { verb: '動詞', noun: '名詞', adj: '形容詞・副詞', mix: '紛らわしい語' },
+      rankNeed: [0, 0.04, 0.12, 0.25, 0.42, 0.62, 0.85]
+    },
+    g2: {
+      id: 'g2', label: '英検2級', badge: 'EIKEN 2', coreLabel: '合格コア',
+      units: UNIT_DEFS_G2, raw: RAW_WORDS_G2, idPrefix: 'u',
+      cats: { verb: '動詞', noun: '名詞', adj: '形容詞・副詞', mix: '紛らわしい語' },
+      rankNeed: [0, 0.03, 0.10, 0.22, 0.38, 0.55, 0.72, 0.90, 1.00]
     }
   };
+
+  // そのランクに届く一番易しい級の名前（例: NATIVE SPEAKER → 英検2級）
+  function gradeLabelForRank(rankIdx) {
+    const id = GRADE_ORDER.find(g => GRADES[g].rankNeed.length > rankIdx);
+    return id ? GRADES[id].label : '';
+  }
 
   // 選択中の級のデータ（級を切り替えると差し替わる）
   let CUR_GRADE = GRADES.g2;
@@ -2860,6 +3771,7 @@
           });
         }
       }
+      this.rankPeak = Math.max(0, Math.min(this.rankPeak, CUR_GRADE.rankNeed.length - 1));
       this.rollDay();
       document.body.setAttribute('data-theme', this.activeTheme);
     },
@@ -3333,9 +4245,88 @@
       Speech.init();
       this.injectStaticIcons();
       this.bindEvents();
+      this.checkBrowserSupport();
       const meta = Store.get('meta');
       this.switchGrade(meta && GRADES[meta.grade] ? meta.grade : 'g2', true);
       this.renderHome();
+    },
+
+    /* ---------------- アプリ内ブラウザ（LINE等）の検知と案内 ---------------- */
+    checkBrowserSupport() {
+      const ua = navigator.userAgent || '';
+      let app = '';
+      if (/\bLine\//i.test(ua)) app = 'LINE';
+      else if (/Instagram/i.test(ua)) app = 'Instagram';
+      else if (/FBAN|FBAV|FB_IAB/i.test(ua)) app = 'Facebook';
+      else if (/\bwv\)/.test(ua)) app = 'アプリ内';
+      this.inAppName = app;
+
+      const noSpeech = !('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance === 'undefined';
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem(STORE_PREFIX + 'warnClosed') === '1'; } catch (e) { /* noop */ }
+      if (dismissed) return;
+
+      if (app || noSpeech) {
+        this.showBrowserWarn();
+      } else {
+        // 読み上げ機能はあっても音声が1つも無い環境（一部のWebView）も案内する
+        setTimeout(() => {
+          try {
+            if (window.speechSynthesis.getVoices().length === 0) this.showBrowserWarn();
+          } catch (e) { /* noop */ }
+        }, 2500);
+      }
+    },
+
+    showBrowserWarn() {
+      const app = this.inAppName;
+      document.getElementById('browserWarnText').textContent = app
+        ? `${app}${app === 'アプリ内' ? '' : 'の'}ブラウザでは音声読み上げが使えません`
+        : 'このブラウザでは音声読み上げが使えません';
+      // iPhone の LINE 以外のアプリ内ブラウザは外部で開く手段が無いので、コピーのみ
+      const isAndroid = /Android/i.test(navigator.userAgent || '');
+      document.getElementById('btnOpenExternal').style.display = (app === 'LINE' || isAndroid) ? '' : 'none';
+      document.getElementById('browserWarn').classList.add('show');
+    },
+
+    cleanUrl() {
+      const u = new URL(location.href);
+      u.searchParams.delete('openExternalBrowser');
+      return u.toString();
+    },
+
+    openExternalBrowser() {
+      const url = this.cleanUrl();
+      if (this.inAppName === 'LINE') {
+        // LINE は openExternalBrowser=1 を付けると端末の標準ブラウザで開き直す
+        const u = new URL(url);
+        u.searchParams.set('openExternalBrowser', '1');
+        location.href = u.toString();
+      } else if (/Android/i.test(navigator.userAgent || '')) {
+        const u = new URL(url);
+        location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+      }
+    },
+
+    copyUrl() {
+      const url = this.cleanUrl();
+      const done = () => this.showToast('URLをコピーしました');
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { window.prompt('このURLをコピーしてください', url); }
+        ta.remove();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, fallback);
+      } else {
+        fallback();
+      }
     },
 
     /* ---------------- 級の切り替え（記録・進捗も丸ごと差し替え） ---------------- */
@@ -3380,7 +4371,7 @@
         next.textContent = `NEXT: ${ENG_RANKS[idx + 1].name} まで あと${need[idx + 1] - ok}語 習得`;
       } else if (idx + 1 < ENG_RANKS.length) {
         fill.style.width = '100%';
-        next.textContent = `${CUR_GRADE.label}の最高ランク！ ${ENG_RANKS[idx + 1].name} は英検2級で`;
+        next.textContent = `${CUR_GRADE.label}の最高ランク！ ${ENG_RANKS[idx + 1].name} は${gradeLabelForRank(idx + 1)}で`;
       } else {
         fill.style.width = '100%';
         next.textContent = 'MAX RANK! 完全制覇おめでとう！';
@@ -3582,8 +4573,9 @@
       this.curHint = 0;
       this.firstKeyPerf = 0;
 
-      const perChar = this.mode === 'show' ? 700 : (this.mode === 'mask' ? 920 : 1150);
-      this.limitMs = Math.max(7000, Math.min(16500, 3200 + item.word.length * perChar));
+      // 基本2.5秒＋1文字ごとの持ち時間（最低4.5秒・上限なし）
+      const perChar = this.mode === 'show' ? 750 : (this.mode === 'mask' ? 950 : 1200);
+      this.limitMs = Math.max(4500, 2500 + item.word.length * perChar);
 
       this.maskSet = new Set();
       if (this.mode === 'mask') {
@@ -4049,7 +5041,7 @@
         const card = document.createElement('div');
         card.className = `px-box ladder-card${i === curIdx ? ' is-current' : ''}${reached ? '' : ' is-locked'}`;
         const sub = !inGrade
-          ? '英検2級で解放'
+          ? `${gradeLabelForRank(i)}で解放`
           : (reached ? `${r.ja} / ${need[i]}語〜` : `${need[i]}語 習得で解放`);
         card.innerHTML = `
           ${spriteSvg(r.sprite, 40, !reached)}
@@ -4260,6 +5252,14 @@
           ChipAudio.playClear();
           this.showToast(`${CUR_GRADE.label} にきりかえ`);
         });
+      });
+
+      // アプリ内ブラウザ案内
+      document.getElementById('btnOpenExternal').addEventListener('click', () => this.openExternalBrowser());
+      document.getElementById('btnCopyUrl').addEventListener('click', () => this.copyUrl());
+      document.getElementById('btnWarnClose').addEventListener('click', () => {
+        document.getElementById('browserWarn').classList.remove('show');
+        try { sessionStorage.setItem(STORE_PREFIX + 'warnClosed', '1'); } catch (e) { /* noop */ }
       });
 
       // ENGLISH LEVEL → ランク一覧へ
